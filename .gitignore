@@ -14,3 +14,9 @@ __pycache__/
 
 # Ajustes locais do Claude Code
 .claude/settings.local.json
+
+# Site: dependências e o que ele copia do resto do projeto a cada geração
+/site/node_modules/
+/site/.astro/
+/site/public/
+/site/src/content/docs/codigo/

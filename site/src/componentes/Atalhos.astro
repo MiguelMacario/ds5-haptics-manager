@@ -1,0 +1,13 @@
+---
+// The two parts of the documentation, beside the link to GitHub.
+import Padrao from '@astrojs/starlight/components/SocialIcons.astro';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const { id } = Astro.locals.starlightRoute;
+const partes = [
+  { nome: 'Guia', pasta: 'guia/', para: 'guia/primeiro-uso/' },
+  { nome: 'Código', pasta: 'codigo/', para: 'codigo/visao-geral/' },
+];
+---
+
+{partes.map((p) => <a class="atalho" href={base + p.para} aria-current={id.startsWith(p.pasta) ? 'true' : undefined}>{p.nome}</a>)}
+<Padrao />

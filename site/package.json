@@ -1,0 +1,15 @@
+{
+  "name": "ds5-haptics-manager-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/preparar.mjs && astro dev",
+    "build": "node scripts/preparar.mjs && astro build --force && node scripts/verificar.mjs",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.4",
+    "astro": "^7.5.3",
+    "sharp": "^0.35.6"
+  }
+}

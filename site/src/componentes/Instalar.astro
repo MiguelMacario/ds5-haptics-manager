@@ -1,0 +1,30 @@
+---
+import { Code } from '@astrojs/starlight/components';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<div class="instalar not-content">
+<ol class="passos">
+<li><h3>Instale o que ele precisa</h3>
+<div class="abas pequenas" data-abas>
+<div class="lista" role="tablist" aria-label="Seu sistema">
+<button role="tab" type="button" aria-controls="so-arch" aria-selected="true">Arch, CachyOS</button>
+<button role="tab" type="button" aria-controls="so-debian">Ubuntu, Debian</button>
+<button role="tab" type="button" aria-controls="so-fedora">Fedora</button>
+</div>
+<div id="so-arch" role="tabpanel" aria-label="Arch, CachyOS"><Code lang="bash" frame="none" code="sudo pacman -S --needed git rust pkgconf libxkbcommon wayland dbus" /></div>
+<div id="so-debian" role="tabpanel" aria-label="Ubuntu, Debian"><Code lang="bash" frame="none" code="sudo apt install git pkg-config libxkbcommon-dev libwayland-dev libdbus-1-dev" />
+<p>O Rust precisa ser o 1.85 ou mais novo. Se o do sistema for antigo, use o <a href="https://rustup.rs">rustup</a>.</p></div>
+<div id="so-fedora" role="tabpanel" aria-label="Fedora"><Code lang="bash" frame="none" code="sudo dnf install git cargo pkgconf-pkg-config libxkbcommon-devel wayland-devel dbus-devel" /></div>
+</div></li>
+<li><h3>Baixe e instale o app</h3>
+<Code lang="bash" frame="none" code="git clone https://github.com/MiguelMacario/ds5-haptics-manager.git && cd ds5-haptics-manager && ./install.sh" /></li>
+<li><h3>Abra pelo menu</h3>
+<p>Procure por DS5 Haptics Manager e ligue o controle. O <a href={`${base}guia/primeiro-uso/`}>guia</a> mostra o resto.</p></li>
+</ol>
+<p class="nota">Desenvolvido e usado no CachyOS com KDE Plasma. Em outros sistemas ainda foi pouco testado: se algo falhar, <a href="https://github.com/MiguelMacario/ds5-haptics-manager/issues">avise no GitHub</a>.</p>
+</div>
+
+<script>
+  import '../scripts/abas.js';
+</script>

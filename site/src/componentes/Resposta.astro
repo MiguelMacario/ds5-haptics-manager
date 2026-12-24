@@ -1,0 +1,6 @@
+---
+import Icone from './Icone.astro';
+const { sim = false } = Astro.props;
+---
+
+<span class={sim ? 'sim' : 'nao'}><Icone nome={sim ? 'check' : 'x'} />{sim ? 'Sim' : 'Não'}</span>

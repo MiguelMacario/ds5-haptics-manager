@@ -3,7 +3,7 @@ name: Site
 on:
   push:
     branches: [main]
-    paths: ["site/**", "docs/**", "assets/sounds/**", ".github/workflows/site.yml"]
+    paths: ["site/**", "docs/**", "assets/sounds/**", "assets/icons/ui/**", "crates/ds5/src/presets.rs", ".github/workflows/site.yml"]
   workflow_dispatch:
 
 permissions:
@@ -23,9 +23,19 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.publicar.outputs.page_url }}
+    env:
+      ASTRO_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v4
-      - run: python3 site/build.py target/site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci --ignore-scripts
+        working-directory: site
+      - run: npm run build
+        working-directory: site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

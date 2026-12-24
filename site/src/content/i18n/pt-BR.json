@@ -1,0 +1,13 @@
+{
+  "404.text": "Página não encontrada. Confira o endereço ou use a busca.",
+  "search.label": "Buscar",
+  "pagefind.clear_search": "Limpar",
+  "pagefind.load_more": "Mais resultados",
+  "pagefind.search_label": "Buscar neste site",
+  "pagefind.zero_results": "Nada encontrado para \"[SEARCH_TERM]\". Tente uma palavra só.",
+  "pagefind.many_results": "[COUNT] resultados para \"[SEARCH_TERM]\"",
+  "pagefind.one_result": "[COUNT] resultado para \"[SEARCH_TERM]\"",
+  "pagefind.alt_search": "Nada para \"[SEARCH_TERM]\". Estes são os resultados para \"[DIFFERENT_TERM]\"",
+  "pagefind.search_suggestion": "Nada para \"[SEARCH_TERM]\". Tente uma destas buscas:",
+  "pagefind.searching": "Buscando \"[SEARCH_TERM]\"..."
+}

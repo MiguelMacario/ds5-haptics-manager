@@ -1,0 +1,9 @@
+---
+// One of the app's own icons (Lucide), in the colour of the text.
+const icones = import.meta.glob<string>('../../../assets/icons/ui/*.svg', { query: '?raw', import: 'default', eager: true });
+const svg = icones[`../../../assets/icons/ui/${Astro.props.nome}.svg`];
+if (!svg) throw new Error(`não há o ícone ${Astro.props.nome}`);
+const pronto = svg.trim().replace('stroke="#000"', 'stroke="currentColor"').replace('<svg ', '<svg class="icone" aria-hidden="true" ');
+---
+
+<Fragment set:html={pronto} />

@@ -1,0 +1,6 @@
+---
+// The start page has a title of its own, beside the controller.
+import Padrao from '@astrojs/starlight/components/PageTitle.astro';
+---
+
+{Astro.locals.starlightRoute.entry.data.template !== 'splash' && <Padrao />}
