@@ -5,6 +5,8 @@ luzes, vibração a partir do som, perfis por jogo e as configurações do
 [DS5Dongle](https://github.com/loteran/DS5Dongle). Escrito em Rust, com a
 interface em [iced](https://iced.rs).
 
+**[Site e guia de uso](https://miguelmacario.github.io/ds5-haptics-manager/)**
+
 ![A página Início, com o controle conectado](docs/imagens/inicio.png)
 
 > Projeto independente, feito por fãs. Não tem relação com a Sony nem é endossado

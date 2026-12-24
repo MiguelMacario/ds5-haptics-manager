@@ -38,7 +38,7 @@ O projeto é um workspace Cargo em três camadas. Cada uma só conhece a de baix
 │ ds5-service    ajustes, perfis, ponte DSX, áudio,         │
 │                controle virtual, notificações             │
 ├───────────────────────────────────────────────────────────┤
-│ ds5            hidraw: ler, escrever, gatilhos, dongle     │
+│ ds5            hidraw: ler, escrever, gatilhos, dongle    │
 └───────────────────────────────────────────────────────────┘
         │                  │                    │
    /dev/hidraw*      PipeWire, D-Bus      /dev/uinput, /dev/uhid
@@ -80,6 +80,7 @@ Exemplo: clicar em uma cor pronta em **Controle → Luzes**.
 | `udev/` | Regras do modo PS4 e do esconderijo |
 | `polkit/` | Permissão para esconder sem digitar senha |
 | `docs/` | Esta documentação, imagens e o logo |
+| `site/` | O site: `python3 site/build.py target/site` o monta, e o GitHub o publica |
 | `install.sh` | Instala e remove tudo |
 
 ## 3. Conceitos

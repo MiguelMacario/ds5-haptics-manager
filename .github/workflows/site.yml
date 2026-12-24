@@ -1,0 +1,34 @@
+name: Site
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "docs/**", "assets/sounds/**", ".github/workflows/site.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: site
+  cancel-in-progress: true
+
+jobs:
+  site:
+    # O GitHub Pages gratuito só publica repositórios públicos.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 site/build.py target/site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: target/site
+      - id: publicar
+        uses: actions/deploy-pages@v4
