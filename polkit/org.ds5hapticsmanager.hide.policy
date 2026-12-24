@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1.0/policyconfig.dtd">
+<!--
+  Quem está na frente da máquina liga e desliga o esconderijo sem senha
+  (allow_active). É deliberado, e o motivo é que o interruptor acompanha
+  o modo do pad virtual: pedir senha a cada troca de modo faria o usuário
+  desligar o recurso.
+
+  O que essa permissão concede, inteiro: rodar o `ds5-hide-helper`, que
+  aceita três verbos e nenhum caminho, e cujo único efeito é pôr ou tirar
+  os nós do DualSense (achados por ele mesmo, pelos ids 054C:0CE6/0DF2)
+  do grupo ds5hide.
+
+  Para exigir senha, troque `yes` por `auth_admin_keep`.
+-->
+<policyconfig>
+  <vendor>DS5 Haptics Manager</vendor>
+  <action id="org.ds5hapticsmanager.hide">
+    <description>Esconder ou mostrar o DualSense</description>
+    <description xml:lang="en">Hide or show the DualSense controller</description>
+    <message>Autorize para esconder o DualSense dos outros aplicativos</message>
+    <message xml:lang="en">Authentication is required to hide the DualSense from other applications</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/libexec/ds5-hide-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.allow_gui">true</annotate>
+  </action>
+</policyconfig>

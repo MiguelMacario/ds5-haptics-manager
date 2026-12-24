@@ -1,0 +1,98 @@
+--- a/src/cmd.cpp
++++ b/src/cmd.cpp
+@@ -64,10 +64,12 @@
+         //   bit7 = valid marker (firmware without this byte leaves it 0)
+         //   bit0 = controller mic actually streaming (host opened it AND !disable_mic)
+         //   bit1 = controller speaker actually driven (host opened it AND !disable_speaker)
++        //   bit2 = this firmware can leave the motors on (state_leaves_motors)
+         if (reqlen >= 2) {
+             uint8_t flags = 0x80;
+             if (audio_mic_active() && !get_config().disable_mic) flags |= 0x01;
+             if (spk_active && !get_config().disable_speaker) flags |= 0x02;
++            flags |= 0x04;
+             buffer[1] = flags;
+             return 2;
+         }
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -317,7 +317,11 @@
+                 // stops; idle FF refreshes ride the 0x36 stream instead.
+                 const bool motors_were_on = state_motors_active();
+                 state_update(buffer + 1, bufsize - 1);
+-                last_rumble_report_us = to_us_since_boot(get_absolute_time());
++                // Otherwise the motors of a game that crashed would stay on
++                // for as long as another program sends anything.
++                if (!state_leaves_motors(buffer + 1, bufsize - 1)) {
++                    last_rumble_report_us = to_us_since_boot(get_absolute_time());
++                }
+                 bool send_now = motors_were_on || state_motors_active();
+                 if (!send_now && spk_active) {
+                     break;
+--- a/src/state_mgr.cpp
++++ b/src/state_mgr.cpp
+@@ -83,6 +83,25 @@
+     memcpy(data, &state, size);
+ }
+ 
++// A report can change something else (a trigger, a light) and leave the motors
++// as they are: UseRumbleNotHaptics alone, with neither emulation bit nor motor
++// values. The controller itself reads it so (measured on the cable). Any other
++// report without motor values stops them: that is how SDL stops a rumble.
++static bool leaves_motors(const SetStateData &update) {
++    return update.UseRumbleNotHaptics &&
++           !update.EnableRumbleEmulation && !update.EnableImprovedRumbleEmulation &&
++           !update.RumbleEmulationLeft && !update.RumbleEmulationRight;
++}
++
++bool state_leaves_motors(const uint8_t *data, const uint8_t size) {
++    if (size < 47) {
++        return false;
++    }
++    SetStateData update{};
++    memcpy(&update, data, sizeof(SetStateData));
++    return leaves_motors(update);
++}
++
+ void state_update(const uint8_t *data, const uint8_t size) {
+     if (size < 47) {
+         printf(
+@@ -105,16 +124,18 @@
+     // rumble mode with nothing to rumble, and it then discards the PCM
+     // haptics in every 0x36 packet -- auto-haptics dead while the speaker
+     // still plays.
+-    const bool motors_on = update.RumbleEmulationLeft || update.RumbleEmulationRight;
+-    state.EnableRumbleEmulation = 1;
+-    state.UseRumbleNotHaptics = motors_on;
+-    state.UseRumbleNotHaptics2 = 0;
+-    state.EnableImprovedRumbleEmulation = 1;
+-    if (motors_on) {
+-        state.RumbleEmulationLeft = update.RumbleEmulationLeft;
+-        state.RumbleEmulationRight = update.RumbleEmulationRight;
+-    } else {
+-        state.RumbleEmulationLeft = state.RumbleEmulationRight = 0;
++    if (!leaves_motors(update)) {
++        const bool motors_on = update.RumbleEmulationLeft || update.RumbleEmulationRight;
++        state.EnableRumbleEmulation = 1;
++        state.UseRumbleNotHaptics = motors_on;
++        state.UseRumbleNotHaptics2 = 0;
++        state.EnableImprovedRumbleEmulation = 1;
++        if (motors_on) {
++            state.RumbleEmulationLeft = update.RumbleEmulationLeft;
++            state.RumbleEmulationRight = update.RumbleEmulationRight;
++        } else {
++            state.RumbleEmulationLeft = state.RumbleEmulationRight = 0;
++        }
+     }
+ 
+     if (update.AllowHeadphoneVolume) {
+--- a/src/state_mgr.h
++++ b/src/state_mgr.h
+@@ -11,6 +11,8 @@
+ void state_update(const uint8_t *data, uint8_t size);
+ void state_set_led_color(uint8_t r, uint8_t g, uint8_t b);
+ bool state_motors_active();
++// The report does not speak of the motors: whoever set them still counts.
++bool state_leaves_motors(const uint8_t *data, uint8_t size);
+ void state_clear_motors();
+ void set_volume(uint8_t value);
+ void set_volume(uint8_t speaker, uint8_t headset);

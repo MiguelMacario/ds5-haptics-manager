@@ -1,0 +1,19 @@
+[package]
+name = "ds5-hide"
+description = "Privileged half of hiding the DualSense: the root helper and the setgid opener"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "ds5-hide-helper"
+path = "src/bin/helper.rs"
+
+[[bin]]
+name = "ds5-open"
+path = "src/bin/open.rs"
+
+[dependencies]
+ds5.workspace = true
+libc.workspace = true

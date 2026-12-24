@@ -1,0 +1,19 @@
+[workspace]
+resolver = "3"
+members = ["crates/ds5", "crates/ds5-service", "crates/ds5-app", "tools/ds5ctl", "tools/ds5-profile", "tools/ds5-hide"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.85"
+
+[workspace.dependencies]
+ds5 = { path = "crates/ds5" }
+libc = "0.2"
+crc32fast = "1"
+thiserror = "1"
+
+[profile.release]
+lto = "thin"
+strip = true

@@ -1,0 +1,49 @@
+# DS5 Haptics Manager — esconder o DualSense dos outros apps
+#
+# Este arquivo não é instalado: vai embutido no `ds5-hide-helper`, que o grava em
+# /run/udev/rules.d/ quando o esconderijo é ligado, e o apaga quando é
+# desligado. /run é tmpfs de propósito: um reboot desfaz o esconderijo
+# sozinho, e o pior estado possível -- pad invisível com o app fora do ar
+# -- não sobrevive a reiniciar a máquina.
+#
+# O número 72 importa, dos dois lados. O acesso do seu usuário é concedido
+# em 73-seat-late.rules a quem tiver a etiqueta `uaccess`, então a retirada
+# tem de vir antes. E quem põe a etiqueta nos joysticks é o
+# 70-uaccess.rules, então ela tem de vir depois: com o nome antigo
+# (70-ds5-hide) a etiqueta voltava logo em seguida, e o gamepad
+# reaparecia em /dev/input na primeira reconexão.
+#
+# O `GROUP` é quem passa a enxergar o pad. O seu usuário **não** é membro
+# dele; o app chega lá pelo `ds5-open` (setgid), e é só isso que separa o
+# app do jogo -- os dois rodam como você.
+#
+# `000?` cobre os dois barramentos: 0003 é USB e 0005 é Bluetooth.
+
+# O hidraw: é por ele que o SDL lê o DualSense (driver HIDAPI), e é por
+# ele que saem os gatilhos adaptativos e a lightbar. Esconder só os nós
+# de /dev/input deixa o pad visível -- medido.
+SUBSYSTEM=="hidraw", KERNELS=="000?:054C:0CE6.*|000?:054C:0DF2.*", \
+  TAG-="uaccess", GROUP="ds5hide", MODE="0660"
+
+# O nó antigo de joystick. O SDL2 não o usa, mas a API `/dev/input/js*`
+# ainda é o caminho de jogos e emuladores mais velhos -- e o kernel cria
+# um `js` também para os sensores de movimento, que contaria como um
+# segundo controle.
+SUBSYSTEM=="input", SUBSYSTEMS=="hid", KERNEL=="js*", \
+  KERNELS=="000?:054C:0CE6.*|000?:054C:0DF2.*", \
+  TAG-="uaccess", GROUP="ds5hide", MODE="0660"
+
+# O gamepad em evdev: é para cá que o SDL cai quando o hidraw fecha.
+SUBSYSTEM=="input", SUBSYSTEMS=="hid", KERNEL=="event*", \
+  KERNELS=="000?:054C:0CE6.*|000?:054C:0DF2.*", ENV{ID_INPUT_JOYSTICK}=="1", \
+  TAG-="uaccess", GROUP="ds5hide", MODE="0660"
+
+# E os sensores de movimento, que o udev classifica como acelerômetro e
+# não como joystick -- mas que o joydev publica como `js`.
+SUBSYSTEM=="input", SUBSYSTEMS=="hid", KERNEL=="event*", \
+  KERNELS=="000?:054C:0CE6.*|000?:054C:0DF2.*", ENV{ID_INPUT_ACCELEROMETER}=="1", \
+  TAG-="uaccess", GROUP="ds5hide", MODE="0660"
+
+# O touchpad e o conector do headset ficam de fora, e é deliberado:
+# nenhum dos dois faz um jogo enxergar um controle, e escondê-los
+# custaria o cursor do touchpad e o jack do fone.

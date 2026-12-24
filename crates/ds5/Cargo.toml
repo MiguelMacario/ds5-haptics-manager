@@ -1,0 +1,12 @@
+[package]
+name = "ds5"
+description = "DualSense and DS5Dongle over Linux hidraw: input, output, adaptive triggers"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+libc.workspace = true
+crc32fast.workspace = true
+thiserror.workspace = true

@@ -1,0 +1,16 @@
+# Compilação
+/target/
+
+# Python
+__pycache__/
+*.pyc
+
+# Editores e sistema
+.idea/
+.vscode/
+*.swp
+.directory
+.DS_Store
+
+# Ajustes locais do Claude Code
+.claude/settings.local.json

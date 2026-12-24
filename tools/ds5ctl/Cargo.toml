@@ -1,0 +1,10 @@
+[package]
+name = "ds5ctl"
+description = "Command-line control of a DualSense over hidraw (test tool for the ds5 crate)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+ds5.workspace = true

@@ -1,0 +1,44 @@
+# DS5 Haptics Manager — acesso ao /dev/uhid para o DualShock 4 virtual
+#
+# Por que é preciso: um pad Xbox 360 virtual sai por uinput, que já é
+# gravável pelo usuário nesta distro. Um pad **PlayStation** virtual não
+# serve por uinput -- os jogos leem VID:PID PlayStation por HID (hidraw),
+# e um dispositivo uinput não tem nó hidraw. Só o UHID cria um.
+#
+# `uaccess` concede a ACL ao usuário do assento ativo, exatamente como a
+# regra do DS5Dongle faz para o hidraw -- não é `MODE 0666`, e não vale
+# para sessão remota nem para outro usuário logado ao mesmo tempo.
+#
+# O que isto amplia, dito claramente: com acesso ao /dev/uhid, qualquer
+# programa rodando como você pode criar dispositivos HID virtuais --
+# inclusive um teclado. Nesta máquina o /dev/uinput já é gravável pelo
+# usuário (`crw-rw----+`, ACL), e por ele já se cria um teclado virtual;
+# então a capacidade de injetar entrada já existe aqui, e esta regra não
+# a introduz. Se você preferir não ampliar nada, não instale: o app
+# funciona inteiro sem ela, menos o modo PS4.
+KERNEL=="uhid", TAG+="uaccess"
+
+# E o outro lado: o nó hidraw do DS4 virtual precisa ser abrível pelo
+# jogo. Isto não é automático, e o motivo é sutil -- a regra do DS5Dongle
+# casa por `ATTRS{idVendor}`, que sobe a árvore até o pai **USB**, e um
+# dispositivo criado por UHID não tem pai USB. Nenhuma regra do sistema o
+# alcança, e ele nasce sem `uaccess`: visível, e inútil.
+#
+# O idioma que funciona é casar pelo nome do dispositivo HID, que o UHID
+# monta a partir do barramento e do VID:PID declarados -- aprendido do
+# ds4linux (MIT), que resolve o mesmo problema. `0003` é BUS_USB.
+#
+# Só `uaccess`, e **nada** de `ID_INPUT_JOYSTICK`. Eu havia forçado essa
+# propriedade aqui, copiando o ds4linux, e ela criou um defeito: o
+# `hid_playstation` publica três nós de entrada -- gamepad, sensores de
+# movimento e touchpad --, e forçar "isto é um joystick" em todos fez o
+# SDL enumerar **dois** controles, o gamepad e o touchpad. Um jogo que
+# pegue "o primeiro controle" podia pegar o touchpad.
+#
+# Medido: o touchpad do DualSense físico tem só `ID_INPUT_TOUCHPAD=1`. O
+# `input_id`, que é embutido no udev, já classifica cada nó pelas
+# capacidades dele -- e acerta. A propriedade forçada só atropelava isso.
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", SUBSYSTEMS=="hid", \
+  KERNELS=="0003:054C:05C4.*", TAG+="uaccess"
+SUBSYSTEM=="input", KERNEL=="event*", SUBSYSTEMS=="hid", \
+  KERNELS=="0003:054C:05C4.*", TAG+="uaccess"

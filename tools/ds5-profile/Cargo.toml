@@ -1,0 +1,11 @@
+[package]
+name = "ds5-profile"
+description = "Apply a DS5 Haptics Manager profile around a command (Steam launch option)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+ds5-service = { path = "../../crates/ds5-service" }
+libc.workspace = true
