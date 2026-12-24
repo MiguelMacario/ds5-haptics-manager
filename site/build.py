@@ -8,6 +8,7 @@
 is what those files use (headings, paragraphs, lists, tables, code, links).
 """
 import html
+import json
 import re
 import shutil
 import sys
@@ -27,6 +28,44 @@ def slug(text):
 def command(code):
     code = html.escape(code.strip("\n"), quote=False)
     return f'<div class="comando"><pre tabindex="0"><code>{code}</code></pre><button class="botao" type="button">Copiar</button></div>'
+
+
+def icon(name):
+    """One of the app's own icons (Lucide), in the colour of the text."""
+    svg = (ROOT / f"assets/icons/ui/{name}.svg").read_text().strip()
+    return svg.replace('stroke="#000"', 'stroke="currentColor"').replace("<svg ", '<svg class="icone" aria-hidden="true" ', 1)
+
+
+def forces(mode, p):
+    """How hard a preset resists at each of the ten places of the trigger's
+    way, 0 to 8, and how many times a second it beats."""
+    if mode == "feedback":
+        return [p[1] if i >= p[0] else 0 for i in range(10)], 0
+    if mode == "weapon":
+        return [p[2] if p[0] <= i <= p[1] else 0 for i in range(10)], 0
+    if mode == "bow":
+        return [round(p[2] * (i - p[0] + 1) / (p[1] - p[0] + 1), 1) if p[0] <= i <= p[1] else 0 for i in range(10)], 0
+    if mode == "machine":
+        return [max(p[2], p[3]) if p[0] <= i <= p[1] else 0 for i in range(10)], p[4]
+    if mode == "vibration":
+        return [p[1] if i >= p[0] else 0 for i in range(10)], p[2]
+    if mode == "galloping":  # has no strength of its own: drawn half way
+        return [4 if p[0] <= i <= p[1] else 0 for i in range(10)], p[4]
+    return [0] * 10, 0
+
+
+def presets():
+    """The choices of the demonstration, from the presets of the app."""
+    source = (ROOT / "crates/ds5/src/presets.rs").read_text()
+    found = re.findall(r'Preset \{ id: "([^"]+)", label: "([^"]+)", mode: "([^"]+)", params: &\[([^\]]*)\],\s*description: "([^"]+)"', source)
+    assert len(found) == source.count("Preset { id:"), "um preset não foi entendido"
+    out = []
+    for name, label, mode, params, about in found:
+        force, beats = forces(mode, [int(n) for n in params.split(",") if n.strip()])
+        data = html.escape(json.dumps({"forca": force, "batidas": beats, "sobre": about}, ensure_ascii=False))
+        checked = " checked" if name == "weapon" else ""
+        out.append(f'<label><input type="radio" name="preset" value="{name}" data-preset="{data}"{checked}><span>{html.escape(label)}</span></label>')
+    return "\n".join(out)
 
 
 def inline(text, base=""):
@@ -79,8 +118,18 @@ def markdown(source, base=""):
             level, title = len(m[1]), m[2]
             if level == 2:
                 heads.append((slug(title), re.sub(r"[`*]", "", title)))
-            out.append(f'<h{level} id="{slug(title)}">{inline(title, base)}</h{level}>')
+            anchor = f'<a class="ancora" href="#{slug(title)}" aria-label="Link para este trecho">#</a>' if level > 1 else ""
+            out.append(f'<h{level} id="{slug(title)}">{inline(title, base)}{anchor}</h{level}>')
             i += 1
+        elif m := re.fullmatch(r"!\[([^\]]*)\]\((img/[^)]+)\)", line):
+            out.append(f'<figure><a class="ampliar" href="{m[2]}"><img src="{m[2]}" width="1222" height="856" loading="lazy" alt="{html.escape(m[1])}"></a></figure>')
+            i += 1
+        elif line.startswith("> "):
+            body = []
+            while i < len(lines) and lines[i].startswith(">"):
+                body.append(lines[i][1:].strip())
+                i += 1
+            out.append(f'<aside>{icon("info")}<p>{inline(" ".join(body), base)}</p></aside>')
         elif line.startswith("|"):
             rows = []
             while i < len(lines) and lines[i].startswith("|"):
@@ -103,17 +152,29 @@ def markdown(source, base=""):
             out.append(f"<{tag}>{''.join(items)}</{tag}>")
         else:
             body = []
-            while i < len(lines) and lines[i].strip() and not re.match(r"#{1,6} |\||```", lines[i]) and not (body and ITEM.match(lines[i])):
+            while i < len(lines) and lines[i].strip() and not re.match(r"#{1,6} |\||```|> |!\[", lines[i]) and not (body and ITEM.match(lines[i])):
                 body.append(lines[i].strip())
                 i += 1
             out.append(f"<p>{inline(' '.join(body), base)}</p>")
     return "\n".join(out), heads
 
 
+def index_of(name, page_title, body):
+    """What the search looks through: a piece for each heading."""
+    pieces, above = [], ""
+    for level, anchor, title, text in re.findall(r'<h([1-4]) id="([^"]*)">(.*?)</h\1>(.*?)(?=<h[1-4] id=|\Z)', body, flags=re.S):
+        plain = lambda s: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"</?(?:strong|em|code|a)\b[^>]*>", "", re.sub(r'<a class="ancora".*?</a>|<button.*?</button>|<svg.*?</svg>', "", s, flags=re.S))))).strip()
+        title = plain(title)
+        above = title if level == "2" else above
+        where = page_title if level in "12" else f"{page_title} › {above}"
+        pieces.append({"u": f"{name}#{anchor}", "t": title, "o": where, "x": plain(text)})
+    return pieces
+
+
 def article(source, base=""):
     body, heads = markdown(source, base)
     index = "".join(f'<li><a href="#{a}">{html.escape(t)}</a></li>' for a, t in heads)
-    return f'<div class="leitura"><nav class="indice" aria-label="Nesta página"><details open><summary>Nesta página</summary><ul>{index}</ul></details></nav><article class="artigo">{body}</article></div>'
+    return f'<div class="leitura"><nav class="indice" aria-label="Nesta página"><details open><summary>Nesta página<span></span></summary><ul>{index}</ul></details></nav><article class="artigo">{body}</article></div>'
 
 
 def page(out, name, title, summary, content, here=""):
@@ -122,7 +183,7 @@ def page(out, name, title, summary, content, here=""):
              "guia": ' aria-current="page"' if here == "guia" else "", "codigo": ' aria-current="page"' if here == "codigo" else ""}
     for key, value in parts.items():
         text = text.replace("{{" + key + "}}", value)
-    text = text.replace("{{repositorio}}", REPO)
+    text = re.sub(r"\{\{icone:([\w-]+)\}\}", lambda m: icon(m[1]), text.replace("{{repositorio}}", REPO))
     left = re.findall(r"\{\{\w+", text)
     assert not left, f"{name}: {left}"
     (out / name).write_text(text)
@@ -155,15 +216,20 @@ def main():
         shutil.copy(sound, out / "sons")
 
     start = (SITE / "inicio.html").read_text().replace("{{repositorio}}", REPO).replace("{{controle}}", (SITE / "controle.svg").read_text())
+    start = start.replace("{{presets}}", presets())
+    start = start.replace("{{sim}}", f'<span class="sim">{icon("check")}Sim</span>').replace("{{nao}}", f'<span class="nao">{icon("x")}Não</span>')
     start = re.sub(r"\{\{cmd:(.*?)\}\}", lambda m: command(m[1]), start)
     page(out, "index.html", "DS5 Haptics Manager: o DualSense completo no Linux",
          "App livre para Linux que ajusta os gatilhos, as luzes e a vibração do DualSense, com um perfil para cada jogo.", start)
+    guide = article((SITE / "guia.md").read_text().replace("{{repositorio}}", REPO))
     page(out, "guia.html", "Guia de uso · DS5 Haptics Manager", "Do primeiro uso aos ajustes finos: gatilhos, perfis, vibração pelo som e problemas comuns.",
-         article((SITE / "guia.md").read_text().replace("{{repositorio}}", REPO)), "guia")
+         guide, "guia")
     # The page has an index of its own, beside the text.
     code = re.sub(r"## Índice\n.*?\n---\n", "", (ROOT / "docs/DOCUMENTACAO.md").read_text(), flags=re.S)
+    code = article(code, "docs")
     page(out, "codigo.html", "Documentação do código · DS5 Haptics Manager", "Arquitetura, módulos, protocolos e arquivos do DS5 Haptics Manager.",
-         article(code, "docs"), "codigo")
+         code, "codigo")
+    (out / "busca.json").write_text(json.dumps(index_of("guia.html", "Guia", guide) + index_of("codigo.html", "Código", code), ensure_ascii=False))
     check(out)
     print(f"{out}: {sum(1 for p in out.rglob('*') if p.is_file())} arquivos")
 

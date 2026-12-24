@@ -18,6 +18,7 @@
 <header class="topo"><div class="meio">
 <a class="marca" href="./"><img src="img/icone.svg" alt="Página inicial" width="32" height="32"><span>DS5 Haptics Manager</span></a>
 <nav aria-label="Principal"><a href="guia.html"{{guia}}>Guia</a><a href="codigo.html"{{codigo}}>Código</a><a href="{{repositorio}}">GitHub</a></nav>
+<button class="botao abre-busca" type="button" hidden>{{icone:search}}<span>Buscar</span><kbd>/</kbd></button>
 </div></header>
 <main id="conteudo" class="meio">
 {{conteudo}}
@@ -26,5 +27,11 @@
 <p>Projeto independente, sem relação com a Sony. DualSense, DualShock e PlayStation são marcas da Sony Interactive Entertainment, citadas só para dizer com que o app funciona.</p>
 <p>Código livre, sob a licença <a href="{{repositorio}}/blob/main/LICENSE">MIT</a>. Alguns dados têm licença própria: veja os <a href="codigo.html#17-créditos-e-licenças">créditos</a>. Desenho do controle a partir do <a href="https://github.com/daidr/dualsense-tester">dualsense-tester</a>.</p>
 </div></footer>
+<dialog class="busca" aria-label="Buscar no guia e na documentação">
+<form method="dialog"><label>{{icone:search}}<input type="search" placeholder="Buscar no guia e na documentação" autocomplete="off" aria-controls="achados" aria-describedby="estado-busca"></label><button class="botao" value="fechar">Fechar</button></form>
+<p id="estado-busca" role="status"></p>
+<ul id="achados"></ul>
+</dialog>
+<dialog class="lente" aria-label="Imagem ampliada"><form method="dialog"><button class="botao">Fechar</button></form><div><img alt=""></div></dialog>
 </body>
 </html>

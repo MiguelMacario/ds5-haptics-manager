@@ -3,54 +3,81 @@
 <h1>O DualSense completo no Linux</h1>
 <p class="chamada">Escolha a resistência dos gatilhos, a cor da luz e a vibração do controle do PS5. Guarde tudo em um perfil para cada jogo, e ele entra sozinho quando o jogo abre.</p>
 <div class="botoes"><a class="botao cheio" href="#instalar">Instalar</a><a class="botao" href="guia.html">Ler o guia</a></div>
+<ul class="ligas" aria-label="Ligações"><li>{{icone:cable}}Cabo</li><li>{{icone:bluetooth}}Bluetooth</li><li>{{icone:usb}}DS5Dongle</li></ul>
 </div>
 <div class="palco">
 <div class="cena"><i class="onda"></i><i class="onda"></i>
 {{controle}}
 </div>
+<div class="mesa">
 <fieldset class="cores"><legend>Cor da luz</legend>
 <label style="--c:#4a6af0"><input type="radio" name="cor" value="#4a6af0" aria-label="Azul" checked><span></span></label>
-<label style="--c:#00e5ff"><input type="radio" name="cor" value="#00e5ff" aria-label="Ciano"><span></span></label>
-<label style="--c:#00e65a"><input type="radio" name="cor" value="#00e65a" aria-label="Verde"><span></span></label>
-<label style="--c:#ffc800"><input type="radio" name="cor" value="#ffc800" aria-label="Amarelo"><span></span></label>
+<label style="--c:#00c8e6"><input type="radio" name="cor" value="#00c8e6" aria-label="Ciano"><span></span></label>
+<label style="--c:#00c853"><input type="radio" name="cor" value="#00c853" aria-label="Verde"><span></span></label>
+<label style="--c:#ffb400"><input type="radio" name="cor" value="#ffb400" aria-label="Amarelo"><span></span></label>
 <label style="--c:#ff3b3b"><input type="radio" name="cor" value="#ff3b3b" aria-label="Vermelho"><span></span></label>
 <label style="--c:#ff2896"><input type="radio" name="cor" value="#ff2896" aria-label="Rosa"><span></span></label>
 </fieldset>
-<button class="botao" id="conectar" type="button">Conectar, com som</button>
+<button class="botao" id="conectar" type="button">{{icone:volume-2}}Conectar</button>
+</div>
 </div>
 </section>
 
-<section class="parte">
-<div class="texto"><h2>Um perfil para cada jogo</h2>
-<p>Luz mais fraca no jogo de terror, gatilho firme no de tiro. Você ajusta uma vez, e o perfil entra quando a Steam abre o jogo e sai quando ele fecha.</p></div>
-<img class="tela" src="img/perfis.png" width="1222" height="856" loading="lazy" alt="A página Perfis: a lista de jogos à esquerda e, à direita, o perfil de um jogo com os gatilhos abertos para ajuste">
+<section class="bloco" id="telas">
+<h2>Por dentro do app</h2>
+<div class="abas" data-abas>
+<div class="lista" role="tablist" aria-label="Telas do app">
+<button role="tab" type="button" aria-controls="tela-perfis" aria-selected="true">Perfis</button>
+<button role="tab" type="button" aria-controls="tela-jogos">Jogos</button>
+<button role="tab" type="button" aria-controls="tela-gatilhos">Gatilhos</button>
+<button role="tab" type="button" aria-controls="tela-luzes">Luzes</button>
+</div>
+<figure id="tela-perfis" role="tabpanel" aria-label="Perfis">
+<figcaption>Você ajusta uma vez. O perfil entra quando a Steam abre o jogo e sai quando ele fecha, sem mudar os seus ajustes gerais.</figcaption>
+<a class="ampliar" href="img/perfis.png"><img src="img/perfis.png" width="1222" height="856" alt="A página Perfis: a lista de jogos à esquerda e, à direita, o perfil de um jogo com os gatilhos abertos para ajuste"></a>
+</figure>
+<figure id="tela-jogos" role="tabpanel" aria-label="Jogos">
+<figcaption>O que cada jogo aproveita do DualSense e, para os da sua Steam, qual Proton usar.</figcaption>
+<a class="ampliar" href="img/jogos.png"><img src="img/jogos.png" width="1222" height="856" loading="lazy" alt="A página Jogos, com filtros por recurso e os detalhes de Cyberpunk 2077"></a>
+</figure>
+<figure id="tela-gatilhos" role="tabpanel" aria-label="Gatilhos">
+<figcaption>Um preset para cada gatilho, ou os dois reagindo ao som do jogo.</figcaption>
+<a class="ampliar" href="img/gatilhos.png"><img src="img/gatilhos.png" width="1222" height="856" loading="lazy" alt="A página Controle, com o preset de cada gatilho e a chave dos gatilhos por áudio"></a>
+</figure>
+<figure id="tela-luzes" role="tabpanel" aria-label="Luzes">
+<figcaption>Cor e brilho da barra de luz, e os LEDs de jogador.</figcaption>
+<a class="ampliar" href="img/luzes.png"><img src="img/luzes.png" width="1222" height="856" loading="lazy" alt="A página Controle, com as cores prontas e os ajustes da barra de luz"></a>
+</figure>
+</div>
 </section>
-<section class="parte">
-<div class="texto"><h2>O que cada jogo usa do controle</h2>
-<p>Gatilhos adaptativos, haptics, luz, touchpad: a página Jogos mostra o que cada jogo aproveita do DualSense. Para os da sua Steam, diz também qual Proton usar.</p></div>
-<img class="tela" src="img/jogos.png" width="1222" height="856" loading="lazy" alt="A página Jogos, com filtros por recurso e os detalhes de Cyberpunk 2077">
-</section>
-<section class="parte">
-<div class="texto"><h2>Gatilhos que você sente</h2>
-<p>Doze presets, de Suave a Metralhadora, para L2 e R2 separados. Se preferir, os gatilhos reagem ao som: firmam a cada tiro ou acompanham o ronco do motor.</p></div>
-<img class="tela" src="img/gatilhos.png" width="1222" height="856" loading="lazy" alt="A página Controle, com o preset de cada gatilho e a chave dos gatilhos por áudio">
+
+<section class="bloco" id="gatilhos">
+<h2>Veja a diferença entre os gatilhos</h2>
+<p>Cada barra é um ponto do curso do gatilho, do repouso até o fundo. Quanto mais alta, mais ele resiste. O desenho sai dos valores que o app envia ao controle.</p>
+<div class="prova" data-prova>
+<fieldset class="presets"><legend class="so-leitor">Preset</legend>
+{{presets}}
+</fieldset>
+<div class="grafico">
+<p class="sobre" id="sobre-preset"></p>
+<div class="barras" aria-hidden="true"></div>
+<div class="curso"><label for="curso">Aperte o gatilho</label><p class="medida" id="medida" role="status"></p>
+<input id="curso" type="range" min="0" max="100" value="0" aria-describedby="sobre-preset"></div>
+</div>
+</div>
 </section>
 
 <section class="bloco">
 <h2>E mais</h2>
 <ul class="menores">
-<li><strong>Vibração a partir do som</strong>De todo o PC ou de um app só, pelo cabo ou pelo dongle.</li>
-<li><strong>Controle virtual</strong>O DualSense aparece como Xbox 360 ou DualShock 4 para os jogos que só entendem esses.</li>
-<li><strong>Ponte DSX</strong>Recebe os comandos de jogos e mods feitos para o DSX.</li>
-<li><strong>Configuração do DS5Dongle</strong>Lê, altera, exporta e guarda cópias dos ajustes, para restaurar se eles se perderem.</li>
-<li><strong>Avisos de bateria</strong>Quando ela fica baixa e quando a carga termina.</li>
-<li><strong>Tudo no seu PC</strong>Sem conta e sem telemetria. Só vai à internet para consultar a loja da Steam e, se você quiser, baixar capas.</li>
+<li>{{icone:vibrate}}<div><strong>Vibração a partir do som</strong>De todo o PC ou de um app só, pelo cabo ou pelo dongle.</div></li>
+<li>{{icone:gamepad-2}}<div><strong>Controle virtual</strong>O DualSense aparece como Xbox 360 ou DualShock 4 para os jogos que só entendem esses.</div></li>
+<li>{{icone:radio}}<div><strong>Ponte DSX</strong>Recebe os comandos de jogos e mods feitos para o DSX.</div></li>
+<li>{{icone:usb}}<div><strong>Configuração do DS5Dongle</strong>Altera e exporta os ajustes, e guarda cópias para restaurar se eles se perderem.</div></li>
+<li>{{icone:battery-medium}}<div><strong>Avisos de bateria</strong>Quando ela fica baixa e quando a carga termina.</div></li>
+<li>{{icone:circle-check}}<div><strong>Tudo no seu PC</strong>Sem conta e sem telemetria. Só vai à internet para consultar a loja da Steam e, se você quiser, baixar capas.</div></li>
 </ul>
-</section>
-
-<section class="bloco">
-<h2>Os sons do app</h2>
-<p>Feitos do zero para ele, um para cada aviso. Clique para ouvir.</p>
+<h3 class="titulo-sons">Os sons do app, feitos do zero para ele</h3>
 <div class="sons">
 <button class="som" type="button" data-som="connected"><i aria-hidden="true"><b style="--h:38%;--n:0"></b><b style="--h:62%;--n:1"></b><b style="--h:100%;--n:2"></b><b style="--h:80%;--n:3"></b><b style="--h:46%;--n:4"></b></i>Conectado</button>
 <button class="som" type="button" data-som="disconnected"><i aria-hidden="true"><b style="--h:100%;--n:0"></b><b style="--h:78%;--n:1"></b><b style="--h:54%;--n:2"></b><b style="--h:36%;--n:3"></b><b style="--h:22%;--n:4"></b></i>Desconectado</button>
@@ -62,29 +89,36 @@
 <section class="bloco" id="ligacoes">
 <h2>Funciona sem o dongle?</h2>
 <p>Funciona. O <a href="https://github.com/loteran/DS5Dongle">DS5Dongle</a> é um adaptador sem fio feito com um Raspberry Pi Pico, e só acrescenta recursos.</p>
-<div class="rola"><table>
+<table class="compara">
 <thead><tr><th scope="col">Recurso</th><th scope="col">Cabo</th><th scope="col">Bluetooth do PC</th><th scope="col">DS5Dongle</th></tr></thead>
 <tbody>
-<tr><td>Gatilhos, luzes, perfis, ponte DSX e controle virtual</td><td class="sim">Sim</td><td class="sim">Sim</td><td class="sim">Sim</td></tr>
-<tr><td>Gatilhos que reagem ao som</td><td class="sim">Sim</td><td class="sim">Sim</td><td class="sim">Sim</td></tr>
-<tr><td>Vibração a partir do som</td><td>Sim, sem filtro</td><td>Não</td><td class="sim">Sim</td></tr>
-<tr><td>Auto Haptics, com filtro e ganho no firmware</td><td>Não</td><td>Não</td><td class="sim">Sim</td></tr>
-</tbody></table></div>
+<tr><th scope="row">Gatilhos, luzes, perfis, ponte DSX e controle virtual</th><td data-em="Cabo">{{sim}}</td><td data-em="Bluetooth do PC">{{sim}}</td><td data-em="DS5Dongle">{{sim}}</td></tr>
+<tr><th scope="row">Gatilhos que reagem ao som</th><td data-em="Cabo">{{sim}}</td><td data-em="Bluetooth do PC">{{sim}}</td><td data-em="DS5Dongle">{{sim}}</td></tr>
+<tr><th scope="row">Vibração a partir do som</th><td data-em="Cabo"><span>{{sim}}, sem filtro</span></td><td data-em="Bluetooth do PC">{{nao}}</td><td data-em="DS5Dongle">{{sim}}</td></tr>
+<tr><th scope="row">Auto Haptics, com filtro e ganho no firmware</th><td data-em="Cabo">{{nao}}</td><td data-em="Bluetooth do PC">{{nao}}</td><td data-em="DS5Dongle">{{sim}}</td></tr>
+</tbody></table>
 </section>
 
 <section class="bloco" id="instalar">
 <h2>Instalar</h2>
-<p>O app é compilado no seu PC e fica na sua pasta pessoal, sem senha de administrador. É usado no CachyOS com KDE Plasma; em outros sistemas ainda foi pouco testado.</p>
+<p>O app é compilado no seu PC e fica na sua pasta pessoal. A senha só é pedida para instalar o que ele precisa.</p>
 <ol class="passos">
 <li><h3>Instale o que ele precisa</h3>
-<p>No Arch e no CachyOS:</p>
-{{cmd:sudo pacman -S --needed git rust pkgconf libxkbcommon wayland dbus}}
-<p>No Ubuntu e no Debian, com o Rust do <a href="https://rustup.rs">rustup</a>:</p>
-{{cmd:sudo apt install git pkg-config libxkbcommon-dev libwayland-dev libdbus-1-dev}}</li>
+<div class="abas pequenas" data-abas>
+<div class="lista" role="tablist" aria-label="Seu sistema">
+<button role="tab" type="button" aria-controls="so-arch" aria-selected="true">Arch, CachyOS</button>
+<button role="tab" type="button" aria-controls="so-debian">Ubuntu, Debian</button>
+<button role="tab" type="button" aria-controls="so-fedora">Fedora</button>
+</div>
+<div id="so-arch" role="tabpanel" aria-label="Arch, CachyOS">{{cmd:sudo pacman -S --needed git rust pkgconf libxkbcommon wayland dbus}}</div>
+<div id="so-debian" role="tabpanel" aria-label="Ubuntu, Debian">{{cmd:sudo apt install git pkg-config libxkbcommon-dev libwayland-dev libdbus-1-dev}}
+<p>O Rust precisa ser o 1.85 ou mais novo. Se o do sistema for antigo, use o <a href="https://rustup.rs">rustup</a>.</p></div>
+<div id="so-fedora" role="tabpanel" aria-label="Fedora">{{cmd:sudo dnf install git cargo pkgconf-pkg-config libxkbcommon-devel wayland-devel dbus-devel}}</div>
+</div></li>
 <li><h3>Baixe e instale o app</h3>
-{{cmd:git clone {{repositorio}}.git}}
-{{cmd:cd ds5-haptics-manager && ./install.sh}}</li>
+{{cmd:git clone {{repositorio}}.git && cd ds5-haptics-manager && ./install.sh}}</li>
 <li><h3>Abra pelo menu</h3>
 <p>Procure por DS5 Haptics Manager e ligue o controle. O <a href="guia.html">guia</a> mostra o resto.</p></li>
 </ol>
+<p class="nota">Desenvolvido e usado no CachyOS com KDE Plasma. Em outros sistemas ainda foi pouco testado: se algo falhar, <a href="{{repositorio}}/issues">avise no GitHub</a>.</p>
 </section>

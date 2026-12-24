@@ -8,13 +8,15 @@ Do primeiro uso aos ajustes finos. Para instalar, siga os [passos da página ini
 2. Ligue o controle pelo cabo, pelo Bluetooth do PC ou pelo DS5Dongle. No Início, o desenho dele acende e mostra a bateria e o tipo de ligação.
 3. Em **Controle**, escolha um preset para cada gatilho e a cor da luz. Tudo fica salvo na hora.
 
-Fechar a janela não encerra o app: ele continua na bandeja, cuidando do controle. Para encerrar, use **Sair** no ícone da bandeja.
+> Fechar a janela não encerra o app: ele continua na bandeja, cuidando do controle. Para encerrar, use **Sair** no ícone da bandeja.
 
 Se aparecer **Controle bloqueado**, falta uma permissão do sistema. Instale o pacote `steam-devices` ou `game-devices-udev` da sua distribuição e reconecte o controle.
 
 ## Gatilhos
 
-Em **Controle > Gatilhos**, cada gatilho tem o seu preset:
+Em **Controle > Gatilhos**, cada gatilho tem o seu preset. Para ver como cada um resiste, use a [demonstração da página inicial](./#gatilhos).
+
+![A página Controle, com o preset de cada gatilho e a chave dos gatilhos por áudio](img/gatilhos.png)
 
 | Preset | Para quê |
 |---|---|
@@ -36,13 +38,17 @@ Um perfil guarda a luz, os LEDs, os gatilhos, os gatilhos por áudio, o modo do 
 2. Clique em um bloco, como **Barra de luz**, e mude o que quiser ali mesmo.
 3. Clique em **Criar perfil**.
 
+![A página Perfis, com os gatilhos de um jogo abertos para ajuste](img/perfis.png)
+
 O perfil entra sozinho em alguns segundos quando o jogo abre pela Steam, e sai quando ele fecha. Os seus ajustes gerais não mudam. Para sentir sem abrir o jogo, use **Aplicar agora**.
 
-Se o perfil troca o modo do controle e o jogo não percebe, aplique-o *antes* de o jogo abrir: copie a linha que aparece no fim do perfil e cole nas opções de lançamento do jogo, na Steam.
+> Se o perfil troca o modo do controle e o jogo não percebe, aplique-o *antes* de o jogo abrir: copie a linha que aparece no fim do perfil e cole nas opções de lançamento do jogo, na Steam.
 
 ## Jogos
 
 A página **Jogos** mostra o que cada jogo usa do DualSense. Os filtros no topo escolhem, por exemplo, só os que têm gatilhos adaptativos.
+
+![A página Jogos, com os filtros e os recursos de um jogo](img/jogos.png)
 
 Nos jogos com gatilhos ou haptics, a parte **No Linux** diz qual Proton usar e se o que rodou por último no seu PC serve. Para os haptics chegarem ao controle, desligue também o Steam Input nas propriedades do jogo, na Steam.
 
@@ -66,7 +72,7 @@ Alguns jogos só entendem outros controles. Em **Controle > Modo**, o DualSense 
 - **Xbox 360:** para jogos que só entendem XInput.
 - **DualShock 4:** para jogos que só entendem o do PS4. Antes, rode `./install.sh --uhid`, que pede a senha de administrador.
 
-Se o jogo enxergar dois controles, rode `./install.sh --hide`, ligue **Esconder o DualSense dos outros programas** e reabra a Steam.
+> Se o jogo enxergar dois controles, rode `./install.sh --hide`, ligue **Esconder o DualSense dos outros programas** e reabra a Steam.
 
 ## DS5Dongle
 
@@ -78,7 +84,7 @@ O app guarda uma cópia sempre que os ajustes mudam. Se eles voltarem ao padrão
 
 Em **Configurações > Notificações**, escolha o que quer saber: controle conectado ou desconectado, bateria baixa e carga completa. O aviso de bateria sai abaixo de 30% e de novo aos 15%.
 
-O controle informa a bateria em degraus de dez, então o de 30% aparece quando ela chega a 25%.
+> O controle informa a bateria em degraus de dez, então o de 30% aparece quando ela chega a 25%.
 
 ## Problemas comuns
 
