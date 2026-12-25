@@ -3,12 +3,11 @@ import { defineConfig } from 'astro/config';
 import { codigo } from './scripts/preparar.mjs';
 
 const REPO = 'https://github.com/MiguelMacario/ds5-haptics-manager';
-const SITE = 'https://miguelmacario.github.io';
-const BASE = '/ds5-haptics-manager';
+// A Vercel diz o endereço do projeto, se ele mudar.
+const SITE = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? 'ds5-haptics-manager.vercel.app'}`;
 
 export default defineConfig({
   site: SITE,
-  base: BASE,
   trailingSlash: 'always',
   outDir: '../target/site',
   // As imagens, os ícones e os sons são os do projeto, fora desta pasta.
@@ -23,7 +22,7 @@ export default defineConfig({
       editLink: { baseUrl: `${REPO}/edit/main/site/` },
       customCss: ['./src/estilos/tema.css'],
       expressiveCode: { styleOverrides: { borderRadius: '12px' } },
-      head: [{ tag: 'meta', attrs: { property: 'og:image', content: `${SITE}${BASE}/inicio.png` } }],
+      head: [{ tag: 'meta', attrs: { property: 'og:image', content: `${SITE}/inicio.png` } }],
       components: {
         Footer: './src/componentes/Rodape.astro',
         PageTitle: './src/componentes/Titulo.astro',

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const saida = fileURLToPath(new URL('../../target/site/', import.meta.url));
-const BASE = '/ds5-haptics-manager/';
+const BASE = '/';
 const texto = (s) => s.replaceAll('&amp;', '&').replaceAll('&#38;', '&');
 
 const paginas = new Map();

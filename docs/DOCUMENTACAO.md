@@ -80,7 +80,7 @@ Exemplo: clicar em uma cor pronta em **Controle → Luzes**.
 | `udev/` | Regras do modo PS4 e do esconderijo |
 | `polkit/` | Permissão para esconder sem digitar senha |
 | `docs/` | Esta documentação, imagens e o logo |
-| `site/` | O site, em [Starlight](https://starlight.astro.build): `npm ci` e `npm run build` nessa pasta o montam em `target/site`, e o GitHub o publica. As páginas do código saem deste documento. |
+| `site/` | O site, em [Starlight](https://starlight.astro.build): `npm ci` e `npm run build` nessa pasta o montam em `target/site`, e a [Vercel](https://vercel.com) o publica a cada envio, como diz `vercel.json`. As páginas do código saem deste documento. |
 | `install.sh` | Instala e remove tudo |
 
 ## 3. Conceitos
