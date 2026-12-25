@@ -5,7 +5,7 @@ const blocos = [...fila.querySelectorAll('[role=tab]')];
 const partes = blocos.map((b) => document.getElementById(b.getAttribute('aria-controls')));
 let agora = 0;
 
-const pintar = (cor) => tela.style.setProperty('--a', cor);
+const pintar = (cor) => document.documentElement.style.setProperty('--a', cor);
 const escolhida = () => tela.querySelector('.cores input:checked').value;
 
 function abrir(n, foco) {
@@ -29,10 +29,6 @@ abrir(0);
 requestAnimationFrame(() => tela.classList.add('solta')); // nada se mexe antes do primeiro toque
 blocos.forEach((b, i) => b.addEventListener('click', () => abrir(i)));
 tela.querySelectorAll('.cores input').forEach((i) => i.addEventListener('change', () => pintar(i.value)));
-
-const topo = () => document.documentElement.classList.toggle('desceu', scrollY > 40);
-addEventListener('scroll', topo, { passive: true });
-topo();
 
 // As setas valem com a tela à vista, a não ser que outra peça precise delas.
 addEventListener('keydown', (e) => {
