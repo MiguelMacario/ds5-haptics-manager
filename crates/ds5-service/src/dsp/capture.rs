@@ -38,7 +38,14 @@ pub struct Target {
     pub positions: Vec<String>,
     speaker: (usize, usize),
     haptics: (usize, usize),
+    /// What the recording is called in PipeWire.
+    node: &'static str,
+    /// Linked to nothing: someone else links an app to it.
+    apart: bool,
 }
+
+/// The analysis' own recording.
+const ANALYSIS_NODE: &str = "ds5-haptics-analysis";
 
 impl Target {
     /// The dongle's sink, with **all** its channels: which pair is analysed
@@ -60,12 +67,24 @@ impl Target {
             speaker: pair(Role::Speaker)?,
             haptics: pair(Role::Haptics).or_else(|| pair(Role::Speaker))?,
             positions,
+            node: ANALYSIS_NODE,
+            apart: false,
         })
     }
 
     /// No dongle: the computer's own output.
     pub fn default_output() -> Target {
-        Target { serial: None, label: "Saída de áudio do computador".into(), positions: vec!["FL".into(), "FR".into()], speaker: (0, 1), haptics: (0, 1) }
+        Target::output(ANALYSIS_NODE)
+    }
+
+    /// The same, recorded under another name.
+    pub fn output(node: &'static str) -> Target {
+        Target { serial: None, label: "Saída de áudio do computador".into(), positions: vec!["FL".into(), "FR".into()], speaker: (0, 1), haptics: (0, 1), node, apart: false }
+    }
+
+    /// Records nothing by itself: an app is linked to `node`.
+    pub fn apart(node: &'static str) -> Target {
+        Target { label: "Um app".into(), apart: true, ..Target::output(node) }
     }
 
     pub fn is_dongle(&self) -> bool {
@@ -83,7 +102,8 @@ impl Target {
     }
 
     pub fn args(&self) -> Vec<String> {
-        let mut properties = String::from("{ stream.capture.sink=true node.passive=true node.name=ds5-haptics-analysis");
+        let mut properties = format!("{{ node.passive=true node.name={}", self.node);
+        properties.push_str(if self.apart { " node.autoconnect=false" } else { " stream.capture.sink=true" });
         if self.is_dongle() {
             properties.push_str(" node.dont-reconnect=true node.dont-fallback=true");
         }
@@ -93,6 +113,8 @@ impl Target {
         args.extend(["--channel-map".into(), self.positions.join(","), "--latency".into(), BLOCK.to_string()]);
         if let Some(serial) = &self.serial {
             args.extend(["--target".into(), serial.clone()]);
+        } else if self.apart {
+            args.extend(["--target".into(), "0".into()]);
         }
         args.extend(["-P".into(), properties, "-".into()]);
         args

@@ -147,6 +147,7 @@ impl Service {
             }
         }
         self.sync_audio();
+        self.sync_bt_haptics();
         Ok(())
     }
 }

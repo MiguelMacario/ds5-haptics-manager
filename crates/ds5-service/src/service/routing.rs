@@ -97,7 +97,10 @@ impl Service {
     }
 
     /// Only this app's audio goes to the controller.
-    pub fn isolate_app(&self, app: &str) -> Result<(), String> {
+    pub fn isolate_app(self: &Arc<Self>, app: &str) -> Result<(), String> {
+        if self.on_bluetooth() {
+            return self.isolate_on_bluetooth(app);
+        }
         let (sink, role) = self.current_sink()?;
         let linked = {
             let mut audio = self.audio_lock();
@@ -114,7 +117,10 @@ impl Service {
     }
 
     /// Back to the global loopback.
-    pub fn restore_audio(&self) -> Result<(), String> {
+    pub fn restore_audio(self: &Arc<Self>) -> Result<(), String> {
+        if self.on_bluetooth() {
+            return self.restore_on_bluetooth();
+        }
         // Under the audio lock, like `keep_isolation`: otherwise a check
         // that read "isolated" a moment earlier stopped the loopback right
         // after it was restored.
@@ -129,6 +135,9 @@ impl Service {
 
     /// A 60 Hz tone straight into the role's pair (blocks ~1.2 s).
     pub fn test_tone(&self, only: Option<pipewire::Channel>) -> Result<(), String> {
+        if self.on_bluetooth() {
+            return self.tone_on_bluetooth(only);
+        }
         let (sink, role) = self.current_sink()?;
         if self.audio_lock().play_tone(&sink, role, only) {
             Ok(())
@@ -196,6 +205,9 @@ impl Service {
     pub(super) fn keep_isolation(&self) {
         if self.isolated_app().is_none() {
             return;
+        }
+        if self.on_bluetooth() {
+            return self.keep_on_bluetooth();
         }
         let Ok((sink, role)) = self.current_sink() else { return };
         let mut audio = self.audio_lock();

@@ -17,6 +17,7 @@ use crate::dongle_copies as copies;
 use crate::dsp::engine::Engine;
 use crate::dsp::haptics::HapticGain;
 use crate::dsp::{engine, haptics, triggers};
+use crate::bt_haptics::BtHaptics;
 use crate::events::{Event, EventLog};
 use crate::gate::Blocked;
 use crate::hide::HideInfo;
@@ -32,6 +33,7 @@ use dongle_config::dongle_lock;
 use links::{Links, keeps_motors, look};
 
 mod analysis;
+mod bluetooth;
 mod dongle_config;
 mod links;
 mod profiles;
@@ -184,6 +186,8 @@ pub struct Service {
     bridge_error: Mutex<Option<String>>,
     engine: Mutex<Option<Engine>>,
     gain: Mutex<Option<Arc<HapticGain>>>,
+    /// The sound going to a pad on the computer's Bluetooth.
+    bt_haptics: Mutex<Option<BtHaptics>>,
     /// Held while the DualSense is being hidden or shown (the helper may
     /// take seconds). Taken before every other lock.
     hiding: Mutex<()>,
@@ -204,6 +208,7 @@ impl Service {
             bridge_error: Mutex::new(None),
             engine: Mutex::new(None),
             gain: Mutex::new(None),
+            bt_haptics: Mutex::new(None),
             hiding: Mutex::new(()),
             hide_state: Mutex::new(HideState::default()),
             stop: AtomicBool::new(false),
@@ -273,6 +278,7 @@ impl Service {
             });
         }
         service.sync_audio();
+        service.sync_bt_haptics();
         service
     }
 
@@ -339,6 +345,7 @@ impl Service {
                 self.settle_loan();
                 self.refresh_gain();
             }
+            self.sync_bt_haptics();
             self.keep_isolation();
             self.settle_motors();
             self.reconcile_hiding();
@@ -366,7 +373,9 @@ impl Service {
         };
         let writing = triggers || self.bridge_slot().as_ref().is_some_and(Bridge::holding);
         let sound = || node.usb_device().and_then(|usb| PipeWire::default().sound_in_actuators(&usb));
-        let keep = keeps_motors(link, dongle, writing, sound);
+        // Over Bluetooth the sound only vibrates when this app sends it.
+        let sent = link == Link::Bluetooth && self.bt_slot().is_some();
+        let keep = !sent && keeps_motors(link, dongle, writing, sound);
         let mut inner = self.lock();
         // It may have moved meanwhile: decided again on the next turn.
         if inner.active.as_ref().is_some_and(|(n, _)| *n == node) {
@@ -568,6 +577,8 @@ impl Service {
         // Before the bridge: while it runs, DSX's triggers are not touched.
         let engine = self.engine.lock().unwrap_or_else(|p| p.into_inner()).take();
         drop(engine);
+        let bt = self.bt_slot().take();
+        drop(bt);
         self.stop_gain();
         // Nobody would be left to undo it.
         let _ = self.put_profile_on_dongle(None);
@@ -577,11 +588,8 @@ impl Service {
             b.stop();
         }
         // An isolation must not outlive the app: global audio back on.
-        if self.isolated.lock().unwrap_or_else(|p| p.into_inner()).take().is_some() {
-            self.audio_lock().restore_global();
-        } else {
-            self.audio_lock().unlink_all();
-        }
+        self.isolated.lock().unwrap_or_else(|p| p.into_inner()).take();
+        self.audio_lock().release();
         let mut inner = self.lock();
         inner.input = None;
         inner.pad.keep_motors(false);

@@ -182,6 +182,8 @@ pub enum Message {
     AudioSet(AudioChoice),
     /// (sensitivity, intensity) while a slider is dragged.
     LevelsLive(u8, u8),
+    /// The strength over Bluetooth, while its slider is dragged.
+    BtStrength(u8),
     Udp(bool),
     // Configurações
     PortInput(String),
@@ -259,6 +261,7 @@ pub struct App {
     editing_light: bool,
     port_text: String,
     levels: Option<(u8, u8)>,
+    bt_strength: Option<u8>,
     // Áudio
     analysis: Option<AudioStatus>,
     meters: Meters,
@@ -343,6 +346,7 @@ impl App {
             working: None,
             editing_light: false,
             levels: None,
+            bt_strength: None,
             analysis: None,
             meters: Meters::default(),
             still: false,
@@ -732,8 +736,13 @@ impl App {
                 self.levels = Some((sensitivity, intensity));
                 Task::none()
             }
+            Message::BtStrength(strength) => {
+                self.bt_strength = Some(strength);
+                Task::none()
+            }
             Message::AudioSet(choice) => {
                 self.levels = None;
+                self.bt_strength = None;
                 let s = self.service.clone();
                 self.begin("Aplicando…");
                 let done = choice.done();

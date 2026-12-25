@@ -4,6 +4,7 @@
 pub mod audio_setup;
 pub mod auto_profile;
 pub mod bridge;
+pub mod bt_haptics;
 pub mod covers;
 pub mod dongle_copies;
 pub mod dsp;

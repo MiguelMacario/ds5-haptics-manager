@@ -5,11 +5,11 @@ use std::time::Instant;
 use ds5::Link;
 use ds5_service::{pipewire, Settings};
 use ds5_service::audio_setup::Level;
-use iced::widget::{column, container, row, text};
+use iced::widget::{column, container, row, slider, text};
 use iced::{Alignment, Element, Length, Task};
 
 use super::{App, Choice, Message, blocking};
-use super::widgets::ButtonKind;
+use super::widgets::{ButtonKind, value_text};
 
 /// One choice of the audio analysis settings.
 #[derive(Debug, Clone)]
@@ -21,6 +21,9 @@ pub enum AudioChoice {
     Levels(u8, u8),
     Bands(bool),
     AutoGain(bool),
+    /// Vibration by sound on the computer's Bluetooth.
+    Bluetooth(bool),
+    BtStrength(u8),
 }
 
 impl AudioChoice {
@@ -36,6 +39,8 @@ impl AudioChoice {
             }
             AudioChoice::Bands(on) => s.audio_bands_enabled = on,
             AudioChoice::AutoGain(on) => s.auto_haptic_gain_enabled = on,
+            AudioChoice::Bluetooth(on) => s.bt_haptics_enabled = on,
+            AudioChoice::BtStrength(strength) => s.bt_haptics_strength = strength,
         }
     }
 
@@ -47,6 +52,9 @@ impl AudioChoice {
             AudioChoice::Triggers(false) => "Gatilhos por áudio desligados.",
             AudioChoice::AutoGain(true) => "Ganho automático ligado.",
             AudioChoice::AutoGain(false) => "Ganho automático desligado.",
+            AudioChoice::Bluetooth(true) => "Vibração pelo som ligada no Bluetooth.",
+            AudioChoice::Bluetooth(false) => "Vibração pelo som desligada no Bluetooth.",
+            AudioChoice::BtStrength(_) => "Força ajustada.",
             _ => "Gatilhos por áudio atualizados.",
         }
     }
@@ -137,6 +145,35 @@ impl App {
         self.section("Ganho automático da vibração", Some("Para um jogo baixo vibrar como um jogo alto."), body)
     }
 
+    /// The pad is on the computer's own Bluetooth: this app itself sends it
+    /// the sound.
+    fn bluetooth_section(&self) -> Element<'_, Message> {
+        let s = &self.snapshot.settings;
+        let mut rows = vec![self.setting(
+            "Ligada",
+            Some("O som vira vibração sem cabo e sem dongle. Pede mais do Bluetooth e da bateria do controle enquanto há som.".into()),
+            self.switch(s.bt_haptics_enabled, |v| Message::AudioSet(AudioChoice::Bluetooth(v))),
+        )];
+        if s.bt_haptics_enabled {
+            let strength = self.bt_strength.unwrap_or(s.bt_haptics_strength);
+            rows.push(self.setting(
+                "Força",
+                Some("Acima de 100%, sons baixos vibram mais.".into()),
+                row![
+                    slider(0..=200u8, strength, Message::BtStrength)
+                        .step(5u8)
+                        .on_release(Message::AudioSet(AudioChoice::BtStrength(strength)))
+                        .width(240)
+                        .style(self.t.slider()),
+                    value_text(text(format!("{strength}%")).size(13), 40),
+                ]
+                .spacing(12)
+                .align_y(Alignment::Center),
+            ));
+        }
+        self.section("Vibração pelo som no Bluetooth", Some("O controle está no Bluetooth do PC."), self.rows(rows))
+    }
+
     pub(super) fn audio_page(&self) -> Element<'_, Message> {
         let t = self.t;
         let Some(a) = &self.audio else {
@@ -183,7 +220,7 @@ impl App {
         );
         let tone = self.section(
             "Teste de vibração",
-            Some("Um tom grave de 1,2 s direto no par de canais escolhido."),
+            Some(if self.snapshot.link == Some(Link::Bluetooth) { "Um tom grave de 1,2 s direto no controle." } else { "Um tom grave de 1,2 s direto no par de canais escolhido." }),
             row![
                 self.btn("Esquerdo", None, ButtonKind::Secondary, (!busy).then_some(Message::Tone(Some(pipewire::Channel::Left)))),
                 self.btn("Direito", None, ButtonKind::Secondary, (!busy).then_some(Message::Tone(Some(pipewire::Channel::Right)))),
@@ -191,12 +228,10 @@ impl App {
             ]
             .spacing(8),
         );
-        let bluetooth = (self.snapshot.link == Some(Link::Bluetooth)).then(|| {
-            self.notice(
-                "O controle está no Bluetooth do PC, que não leva som até ele. A vibração pelo som precisa do cabo ou do DS5Dongle.",
-                t.warning,
-            )
-        });
-        column![].push_maybe(bluetooth).push(self.setup_section()).push(output).push(isolate).push(tone).push(self.auto_gain()).spacing(14).into()
+        if self.snapshot.link == Some(Link::Bluetooth) {
+            let on = self.snapshot.settings.bt_haptics_enabled;
+            return column![self.bluetooth_section()].push_maybe(on.then_some(isolate)).push(tone).spacing(14).into();
+        }
+        column![self.setup_section()].push(output).push(isolate).push(tone).push(self.auto_gain()).spacing(14).into()
     }
 }

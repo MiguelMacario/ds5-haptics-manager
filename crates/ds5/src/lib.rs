@@ -20,6 +20,7 @@ pub mod device;
 pub mod discovery;
 pub mod dongle;
 pub mod hide;
+pub mod haptics;
 pub mod hidraw;
 pub mod input;
 pub mod link;

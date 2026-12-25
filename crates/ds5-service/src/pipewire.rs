@@ -23,6 +23,8 @@ use serde_json::Value;
 use crate::notify;
 
 pub const DONGLE_SINK: &str = "ds5_dongle_sink";
+/// The recording that vibrates the pad on the computer's Bluetooth.
+pub const BLUETOOTH_NODE: &str = "ds5-haptics-bluetooth";
 pub const LOOPBACK_UNIT: &str = "ds5-haptics-loopback.service";
 /// DS5Dongle's self-heal timer: re-links the global loopback every 30 s.
 pub const WATCHDOG_TIMER: &str = "ds5-haptics-watchdog.timer";
@@ -248,9 +250,14 @@ impl Graph {
     /// Every node named `ds5_dongle_sink` (the dongle and a cabled pad can
     /// both be there), sorted by id.
     pub(crate) fn dongle_sinks(&self) -> Vec<Sink> {
+        self.inputs_of(DONGLE_SINK)
+    }
+
+    /// Every node with this name that takes sound in.
+    fn inputs_of(&self, name: &str) -> Vec<Sink> {
         let mut sinks = Vec::new();
         for (&id, props) in &self.nodes {
-            if props["node.name"] != DONGLE_SINK {
+            if props["node.name"] != name {
                 continue;
             }
             let positions: Vec<String> = match &props["audio.position"] {
@@ -321,6 +328,8 @@ pub struct PipeWire {
     runner: Arc<dyn Runner>,
     /// `(output port, input port)` pairs this app created.
     links: Vec<(u32, u32)>,
+    /// This app stopped the global loopback.
+    stopped_global: bool,
 }
 
 impl Default for PipeWire {
@@ -331,7 +340,7 @@ impl Default for PipeWire {
 
 impl PipeWire {
     pub fn new(runner: Arc<dyn Runner>) -> PipeWire {
-        PipeWire { runner, links: Vec::new() }
+        PipeWire { runner, links: Vec::new(), stopped_global: false }
     }
 
     fn ok(&self, args: &[&str]) -> bool {
@@ -448,12 +457,14 @@ impl PipeWire {
     /// Stops the global loopback **and** the DS5Dongle self-heal timer: the
     /// timer re-links the loopback every 30 s, which silently undid an
     /// isolation (the pad went back to vibrating with every sound).
-    fn stop_global(&self) {
+    fn stop_global(&mut self) {
+        self.stopped_global = true;
         self.ok(&["systemctl", "--user", "stop", WATCHDOG_TIMER]);
         self.ok(&["systemctl", "--user", "stop", LOOPBACK_UNIT]);
     }
 
-    fn start_global(&self) -> bool {
+    fn start_global(&mut self) -> bool {
+        self.stopped_global = false;
         let started = self.ok(&["systemctl", "--user", "start", LOOPBACK_UNIT]);
         self.ok(&["systemctl", "--user", "start", WATCHDOG_TIMER]);
         started
@@ -499,6 +510,29 @@ impl PipeWire {
         let targets = Self::targets(&graph, app, sink, role).ok()?;
         let missing: Vec<(u32, u32)> = targets.into_iter().filter(|t| !graph.port_links.contains(t)).collect();
         Some(self.link_all(missing))
+    }
+
+    /// Links one app's sound to [`BLUETOOTH_NODE`], and again whatever it
+    /// recreated since. It goes on playing where it was. Returns how many
+    /// links were made, `None` when the app or the recording is not there.
+    pub fn feed(&mut self, app: &str) -> Option<usize> {
+        let graph = self.try_graph()?;
+        self.links.retain(|link| graph.port_links.contains(link));
+        let input = graph.inputs_of(BLUETOOTH_NODE).into_iter().next()?;
+        let targets = Self::targets(&graph, app, &input, Role::Speaker).ok()?;
+        let missing: Vec<(u32, u32)> = targets.into_iter().filter(|t| !graph.port_links.contains(t)).collect();
+        Some(self.link_all(missing))
+    }
+
+    /// Whether this app has an audio output now.
+    pub fn plays(&self, app: &str) -> bool {
+        !Self::app_ports(&self.graph(), app).is_empty()
+    }
+
+    /// Undoes an isolation: our links, and the loopback if it was stopped.
+    pub fn release(&mut self) -> bool {
+        self.unlink_all();
+        !self.stopped_global || self.start_global()
     }
 
     pub fn unlink_all(&mut self) {
@@ -689,6 +723,30 @@ mod tests {
             assert!(calls.contains(link), "{link}\n{calls}");
         }
         assert!(calls.contains("systemctl --user stop"));
+    }
+
+    #[test]
+    fn over_bluetooth_an_app_feeds_the_recording_and_the_loopback_is_left_alone() {
+        let (_, fake) = pw(false);
+        let mut with_recording = fake.graph.clone();
+        with_recording.as_array_mut().unwrap().extend([
+            json!({"id": 90, "type": "PipeWire:Interface:Node", "info": {"props": {"node.name": BLUETOOTH_NODE}}}),
+            port(91, 90, "in", "input_FL", "FL"),
+            port(92, 90, "in", "input_FR", "FR"),
+            port(93, 90, "out", "monitor_FL", "FL"),
+        ]);
+        let fake = Arc::new(Fake { graph: with_recording, calls: Mutex::default(), links: Mutex::default(), fail_links: false });
+        let mut pw = PipeWire::new(fake.clone());
+        assert!(pw.plays("re4.exe") && !pw.plays("nao-existe"));
+        assert_eq!(pw.feed("re4.exe"), Some(4));
+        assert_eq!(pw.feed("re4.exe"), Some(0), "nothing was missing");
+        assert_eq!(pw.feed("nao-existe"), None);
+        assert!(pw.release());
+        let calls = fake.calls.lock().unwrap().join("\n");
+        for link in ["pw-link 61 91", "pw-link 62 92", "pw-link 63 91", "pw-link 63 92", "pw-link -d 61 91"] {
+            assert!(calls.contains(link), "{link}\n{calls}");
+        }
+        assert!(!calls.contains("systemctl"));
     }
 
     #[test]

@@ -13,10 +13,12 @@ use ds5::{Side, TriggerEffect};
 use ds5_service::dsp::capture::Target;
 use ds5_service::dsp::engine::{Config, Engine, Host, Status};
 use ds5_service::dsp::triggers::{Outcome, Pad};
-use ds5_service::pipewire::{Profile, Role, Sink};
+use ds5_service::bt_haptics::BtHaptics;
+use ds5_service::pipewire::{PipeWire, Profile, Role, Sink};
 use serde_json::Value;
 
 const NAME: &str = "ds5_test_sink";
+const APP: &str = "teste-tom";
 
 struct NoPad;
 
@@ -82,7 +84,7 @@ struct Tone(Child);
 impl Tone {
     fn play(first: usize) -> Tone {
         let mut child = Command::new("pw-cat")
-            .args(["--playback", "--raw", "--format", "f32", "--rate", "48000", "--channels", "4", "--channel-map", "AUX0,AUX1,AUX2,AUX3", "--target", &serial().unwrap(), "-P", "{ node.dont-fallback=true }", "-"])
+            .args(["--playback", "--raw", "--format", "f32", "--rate", "48000", "--channels", "4", "--channel-map", "AUX0,AUX1,AUX2,AUX3", "--target", &serial().unwrap(), "-P", "{ node.dont-fallback=true node.name=teste-tom }", "-"])
             .stdin(Stdio::piped())
             .spawn()
             .unwrap();
@@ -152,4 +154,41 @@ fn both_pairs_move_and_it_comes_back_after_a_reconnection() {
     let stopping = Instant::now();
     drop(engine);
     println!("parou em {:.0} ms", stopping.elapsed().as_secs_f64() * 1000.0);
+}
+
+/// One app to a pad on Bluetooth, with a file for the pad.
+#[test]
+#[ignore = "needs a running PipeWire"]
+fn an_app_alone_reaches_the_bluetooth_pad() {
+    let _module = Module::load();
+    let _tone = Tone::play(0);
+    let path = std::env::temp_dir().join(format!("ds5-bt-{}", std::process::id()));
+    std::fs::write(&path, []).unwrap();
+    let mut pipewire = PipeWire::default();
+    // Its node takes a moment.
+    let start = Instant::now();
+    while !pipewire.plays(APP) {
+        assert!(start.elapsed() < Duration::from_secs(5));
+        sleep(Duration::from_millis(50));
+    }
+    let bt = BtHaptics::start(&path, Some(APP.into()), 100, || println!("som")).unwrap();
+    let start = Instant::now();
+    while pipewire.feed(APP).is_none() {
+        assert!(start.elapsed() < Duration::from_secs(5));
+        sleep(Duration::from_millis(50));
+    }
+    println!("ligado em {:.0} ms", start.elapsed().as_secs_f64() * 1000.0);
+    let size = || std::fs::metadata(&path).unwrap().len() / 142;
+    sleep(Duration::from_secs(1));
+    let before = size();
+    sleep(Duration::from_secs(4));
+    let rate = (size() - before) as f64 / 4.0;
+    drop(bt);
+    pipewire.release();
+    let sent = std::fs::read(&path).unwrap();
+    std::fs::remove_file(&path).unwrap();
+    let peak = sent.chunks(142).flat_map(|r| &r[13..77]).map(|s| (*s as i8 as i32).abs()).max().unwrap();
+    println!("{rate:.1} pacotes por segundo, pico {peak}");
+    assert!((rate - 93.75).abs() < 3.0);
+    assert!(peak > 20);
 }
