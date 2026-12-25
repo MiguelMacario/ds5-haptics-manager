@@ -18,6 +18,7 @@ __pycache__/
 # Site: dependências e o que ele copia do resto do projeto a cada geração
 /site/node_modules/
 /site/.astro/
+/site/dist/
 /site/public/
 /site/src/content/docs/codigo/
 /site/src/content/docs/creditos.md

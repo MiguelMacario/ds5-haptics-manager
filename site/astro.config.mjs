@@ -9,7 +9,6 @@ const SITE = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? 'ds5-haptic
 export default defineConfig({
   site: SITE,
   trailingSlash: 'always',
-  outDir: '../target/site',
   // As imagens, os ícones e os sons são os do projeto, fora desta pasta.
   vite: { server: { fs: { allow: ['..'] } } },
   integrations: [
