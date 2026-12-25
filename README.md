@@ -5,7 +5,7 @@ ou pelo [DS5Dongle](https://github.com/loteran/DS5Dongle): gatilhos adaptativos,
 luzes, vibração a partir do som, perfis por jogo e as configurações do dongle.
 Escrito em Rust, com a interface em [iced](https://iced.rs).
 
-**[Site e guia de uso](https://ds5-haptics-manager.vercel.app/)**
+**[Site e guia de uso](https://ds5-haptics-manager-phi.vercel.app/)**
 
 ![A página Início, com o controle conectado](docs/imagens/inicio.png)
 
@@ -108,7 +108,7 @@ terminal. O `install.sh` mostra a linha pronta no fim.
 
 - [Documentação do código](docs/DOCUMENTACAO.md): arquitetura, módulos,
   protocolos, arquivos, testes e limitações.
-- [Guia de uso](https://ds5-haptics-manager.vercel.app/guia/primeiro-uso/).
+- [Guia de uso](https://ds5-haptics-manager-phi.vercel.app/guia/primeiro-uso/).
 - [Guia do logo](docs/logo/kit/GUIA.md).
 
 ## Créditos

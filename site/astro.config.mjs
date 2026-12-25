@@ -4,7 +4,7 @@ import { codigo } from './scripts/preparar.mjs';
 
 const REPO = 'https://github.com/MiguelMacario/ds5-haptics-manager';
 // A Vercel diz o endereço do projeto, se ele mudar.
-const SITE = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? 'ds5-haptics-manager.vercel.app'}`;
+const SITE = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? 'ds5-haptics-manager-phi.vercel.app'}`;
 
 export default defineConfig({
   site: SITE,
