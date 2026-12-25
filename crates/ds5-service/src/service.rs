@@ -293,6 +293,9 @@ impl Service {
         while !self.stop.load(Ordering::Relaxed) {
             thread::sleep(MONITOR_EVERY);
             turn = turn.wrapping_add(1);
+            // Hiding may take the pad away for a second: that is not a
+            // disconnection.
+            let still = self.hiding.lock().unwrap_or_else(|p| p.into_inner());
             // Probing opens the node for ~80 ms: done outside the lock.
             let nodes = DualSense::probe_all();
             let current = self.lock().active.as_ref().map(|(n, _)| n.path.clone());
@@ -335,6 +338,7 @@ impl Service {
             }
             inner.set_blocked(blocked);
             drop(inner);
+            drop(still);
             if connected_now || (std::mem::take(&mut first) && present) {
                 if self.lock().active_profile.is_none() {
                     // The dongle may have been away when it was undone.

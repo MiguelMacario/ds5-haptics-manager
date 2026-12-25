@@ -5,7 +5,6 @@
 //! with a virtual pad already running, and shows as soon as any reason to
 //! hide is gone.
 
-use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
@@ -91,27 +90,9 @@ fn run(pkexec: &str, helper: &str, verb: &str) -> Result<(), String> {
     })
 }
 
-/// Other programs of this user holding one of the pad's nodes open. Hiding
-/// does not close what is already open: they must be restarted.
+/// Other programs of this user that still hold the pad after the hiding.
 pub fn holders() -> Vec<String> {
-    let nodes: Vec<PathBuf> = pad::pad_nodes().into_iter().map(|n| n.dev).collect();
-    holders_in(Path::new("/proc"), &nodes, std::process::id())
-}
-
-fn holders_in(proc: &Path, nodes: &[PathBuf], me: u32) -> Vec<String> {
-    let mut names = Vec::new();
-    for entry in std::fs::read_dir(proc).into_iter().flatten().flatten() {
-        let Some(pid) = entry.file_name().to_string_lossy().parse::<u32>().ok().filter(|p| *p != me) else { continue };
-        // Other users' processes are unreadable; they are not games.
-        let Ok(fds) = std::fs::read_dir(entry.path().join("fd")) else { continue };
-        if fds.flatten().any(|fd| std::fs::read_link(fd.path()).is_ok_and(|target| nodes.contains(&target))) {
-            let name = std::fs::read_to_string(entry.path().join("comm")).unwrap_or_default().trim().to_string();
-            names.push(if name.is_empty() { pid.to_string() } else { name });
-        }
-    }
-    names.sort();
-    names.dedup();
-    names
+    pad::holders(&pad::pad_nodes(), &[std::process::id()])
 }
 
 #[cfg(test)]
@@ -154,19 +135,5 @@ mod tests {
         assert!(run("/nao/existe/pkexec", "x", "hide").unwrap_err().contains("pkexec"));
         assert_eq!(run("false", "x", "hide").unwrap_err(), "erro sem detalhe");
         assert!(run("true", "x", "hide").is_ok());
-    }
-
-    #[test]
-    fn the_programs_holding_the_pad_are_named() {
-        let root = std::env::temp_dir().join(format!("ds5-holders-{}", std::process::id()));
-        let node = PathBuf::from("/dev/hidraw8");
-        for (pid, name, target) in [(10, "steam", "/dev/hidraw8"), (11, "bash", "/dev/null"), (12, "ds5-app", "/dev/hidraw8")] {
-            let dir = root.join(pid.to_string());
-            std::fs::create_dir_all(dir.join("fd")).unwrap();
-            std::fs::write(dir.join("comm"), format!("{name}\n")).unwrap();
-            std::os::unix::fs::symlink(target, dir.join("fd/3")).unwrap();
-        }
-        assert_eq!(holders_in(&root, &[node], 12), ["steam"]);
-        std::fs::remove_dir_all(&root).ok();
     }
 }

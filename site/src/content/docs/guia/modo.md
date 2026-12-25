@@ -11,5 +11,5 @@ Alguns jogos só entendem outros controles. Em **Controle > Modo**, o DualSense 
 - **DualShock 4:** para jogos que só entendem o do PS4. Antes, rode `./install.sh --uhid`, que pede a senha de administrador.
 
 :::note[Bom saber]
-Se o jogo enxergar dois controles, rode `./install.sh --hide`, ligue **Esconder o DualSense dos outros programas** e reabra a Steam.
+Se o jogo enxergar dois controles, rode `./install.sh --hide` e ligue **Esconder o DualSense dos outros programas**. Pode trocar o modo com a Steam aberta: ela passa a ver só o controle virtual em cerca de um segundo. Um jogo que já estava aberto pode precisar ser reaberto.
 :::

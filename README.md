@@ -17,7 +17,8 @@ interface em [iced](https://iced.rs).
 
 - **Gatilhos:** presets para L2 e R2, e um modo em que eles reagem ao som do jogo.
 - **Luzes:** cor e brilho da barra, e os LEDs de jogador.
-- **Vibração pelo som:** o som do PC vira vibração, pelo cabo ou pelo dongle.
+- **Vibração pelo som:** o som do PC vira vibração, pelo cabo, pelo dongle ou pelo
+  Bluetooth do PC.
 - **Só o som do jogo no controle:** isole o jogo, e a música e a chamada de voz
   continuam no fone sem fazer o controle vibrar.
 - **Perfis por jogo:** aplicados sozinhos quando o jogo da Steam abre, ou à mão.
@@ -39,7 +40,7 @@ Não. O [DS5Dongle](https://github.com/loteran/DS5Dongle) só acrescenta recurso
 |---|---|---|---|
 | Gatilhos, luzes, perfis, ponte DSX, controle virtual | sim | sim | sim |
 | Gatilhos que reagem ao som | sim | sim | sim |
-| Vibração a partir do som | sim, sem filtro | não | sim |
+| Vibração a partir do som | sim, sem filtro | sim | sim |
 | Auto Haptics: filtro e ganho, feitos no firmware | não | não | sim |
 
 ## Instalar

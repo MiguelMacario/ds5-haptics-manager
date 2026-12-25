@@ -127,7 +127,12 @@ impl Service {
 
     /// Runs the helper and checks the result. Call with `hiding` held.
     pub(super) fn set_hidden(&self, hidden: bool) {
+        if let Some(v) = self.virtual_slot().as_ref().filter(|_| hidden) {
+            v.hold();
+        }
         let mut result = hide::set_hidden(hidden);
+        // Taken from everyone who had it, this app included.
+        self.lock().pad.reopen();
         if hidden && result.is_ok() && DualSense::probe_all().iter().any(|(_, s)| *s == NodeState::Blocked) {
             // Hidden from this app too: the virtual pad would go dead.
             result = match hide::set_hidden(false) {
@@ -141,7 +146,7 @@ impl Service {
                 if holders.is_empty() {
                     "DualSense escondido · os outros programas só veem o controle virtual".to_string()
                 } else {
-                    format!("DualSense escondido · feche e abra de novo, pois já estavam com ele aberto: {}", holders.join(", "))
+                    format!("DualSense escondido, mas ainda aberto em: {} · feche e abra de novo, ou atualize com ./install.sh --hide", holders.join(", "))
                 }
             }
             (Ok(()), false) => "DualSense visível de novo para todos os programas".into(),

@@ -8,8 +8,8 @@ tableOfContents: false
 |---|---|
 | Aparece "Controle bloqueado" | Instale `steam-devices` ou `game-devices-udev` e reconecte |
 | A versão nova não aparece | O app antigo segue na bandeja; use **Sair** e abra de novo |
-| O jogo vê dois controles | Ligue o esconderijo, explicado em [Modo do controle](../modo/), e reabra a Steam |
-| Não vibra com o som | Em **Áudio**, veja a configuração do PipeWire. Pelo Bluetooth do PC não funciona. |
+| O jogo vê dois controles | Ligue o esconderijo, explicado em [Modo do controle](../modo/). Se o jogo já estava aberto, reabra-o. |
+| Não vibra com o som | Em **Áudio**, veja a configuração do PipeWire. No Bluetooth do PC, ligue a chave na mesma página. |
 | DualShock 4 indisponível | Rode `./install.sh --uhid` |
 | A cor da luz muda sozinha | Desligue "Barra de luz mostra a bateria" na página **Dongle** |
 | A ponte DSX não liga | Outro programa está usando a porta 6969 |

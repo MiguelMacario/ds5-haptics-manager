@@ -150,7 +150,7 @@ EOF
     sudo install -o root -g "$HIDE_GROUP" -m 2755 "$PROJECT_DIR/target/release/ds5-open" "$HIDE_OPENER"
     sudo install -o root -g root -m 644 "$PROJECT_DIR/polkit/org.ds5hapticsmanager.hide.policy" "$HIDE_POLICY"
     echo "Pronto. Em Controle, ligue \"Esconder o DualSense dos outros programas\"."
-    echo "Depois feche e abra de novo a Steam, que já está com ele aberto."
+    echo "Vale na hora, mesmo com a Steam aberta."
     exit 0
 fi
 
@@ -231,6 +231,11 @@ done
 rm -rf "$SHARE_DIR/assets"
 cp -r "$PROJECT_DIR/assets" "$SHARE_DIR/assets"
 echo "  instalado  $SHARE_DIR/assets"
+# O ajudante fica no sistema e só muda com --hide.
+if [ -f "$HIDE_HELPER" ] && [ -n "$(find "$PROJECT_DIR/tools/ds5-hide" "$PROJECT_DIR/crates/ds5/src/hide.rs" \
+        "$PROJECT_DIR/udev/72-ds5-hide.rules" -type f -newer "$HIDE_HELPER" -print -quit)" ]; then
+    echo "  aviso  a parte que esconde o DualSense mudou: rode também ./install.sh --hide"
+fi
 cp -r "$PROJECT_DIR/assets/icons/hicolor/." "$ICON_THEME_DIR/"
 command -v gtk-update-icon-cache >/dev/null &&
     gtk-update-icon-cache -q -t -f "$ICON_THEME_DIR" 2>/dev/null || true

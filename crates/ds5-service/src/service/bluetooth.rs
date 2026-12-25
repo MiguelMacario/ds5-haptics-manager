@@ -70,6 +70,8 @@ impl Service {
                     self.event("Vibração pelo som ligada no Bluetooth");
                 }
             }
+            // Gone, or being plugged again: the monitor tries on its next turn.
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
             Err(e) => {
                 drop(slot);
                 self.event(format!("Vibração pelo som no Bluetooth: {e}"));

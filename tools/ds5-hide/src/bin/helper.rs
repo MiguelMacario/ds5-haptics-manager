@@ -9,6 +9,10 @@
 //! they were; failing to show leaves the user without a controller. So a
 //! hide that does not complete is undone, and showing does not depend on
 //! udev doing its part.
+//!
+//! Permissions only stop who opens the pad from now on. A program that holds
+//! it already (Steam, always) loses it when the kernel lets the pad go and
+//! takes it again: see [`replug`].
 
 use std::ffi::CString;
 use std::fs;
@@ -16,6 +20,8 @@ use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::{chown, MetadataExt, PermissionsExt};
 use std::path::Path;
 use std::process::{Command, ExitCode, Stdio};
+use std::thread;
+use std::time::Duration;
 
 use ds5::hide::{self, PadNode};
 
@@ -41,18 +47,48 @@ fn udevadm(args: &[&std::ffi::OsStr]) -> bool {
     run(&["/usr/bin/udevadm", "/bin/udevadm", "/sbin/udevadm"], args)
 }
 
-/// Re-applies the rules to exactly these devices. `change`, not `add`: the
-/// nodes already exist. By path: the hidraw and input devices have no
-/// `idVendor` attribute of their own to match on.
-fn reapply_rules(nodes: &[PadNode]) {
+/// Re-applies the rules to exactly these devices. By path: the hidraw and
+/// input devices have no `idVendor` attribute of their own to match on.
+/// `add` makes the programs that wait for controllers look at them again,
+/// `change` does not.
+fn reapply_rules(nodes: &[PadNode], action: &str) {
     udevadm(&["control".as_ref(), "--reload".as_ref()]);
     if nodes.is_empty() {
         return;
     }
-    let mut args: Vec<&std::ffi::OsStr> = vec!["trigger".as_ref(), "--action=change".as_ref()];
+    let action = format!("--action={action}");
+    let mut args: Vec<&std::ffi::OsStr> = vec!["trigger".as_ref(), action.as_ref()];
     args.extend(nodes.iter().map(|n| n.sys.as_os_str()));
     udevadm(&args);
     udevadm(&["settle".as_ref(), "--timeout=5".as_ref()]);
+}
+
+/// Has the kernel's driver let go of the pad and take it again, as if it had
+/// been unplugged for a moment: every program holding it loses it. The link
+/// itself (cable, dongle, Bluetooth) stays up. About a second.
+fn replug(device: &Path) -> Result<(), String> {
+    let gone = |e: std::io::Error| format!("religar o controle: {e}");
+    let driver = device.join("driver").canonicalize().map_err(gone)?;
+    let name = device.file_name().ok_or("religar o controle: sem nome")?;
+    fs::write(driver.join("unbind"), name.as_bytes()).map_err(gone)?;
+    // The driver asks the pad who it is, which may fail over the radio.
+    for _ in 0..8 {
+        if fs::write(driver.join("bind"), name.as_bytes()).is_ok() || device.join("driver").exists() {
+            return Ok(());
+        }
+        thread::sleep(Duration::from_millis(250));
+    }
+    Err("o controle não voltou depois de religado — desconecte-o e conecte de novo".into())
+}
+
+/// Takes the pads from the programs that hold them, except the one that
+/// asked for this.
+fn take_back() -> Result<(), String> {
+    let ours = hide::lineage(std::process::id());
+    let held = hide::pads().into_iter().filter(|(_, nodes)| !hide::holders(nodes, &ours).is_empty());
+    let failed: Vec<String> = held.filter_map(|(device, _)| replug(&device).err()).collect();
+    udevadm(&["settle".as_ref(), "--timeout=5".as_ref()]);
+    if failed.is_empty() { Ok(()) } else { Err(failed.join("; ")) }
 }
 
 fn c_path(path: &Path) -> CString {
@@ -88,14 +124,17 @@ fn hide_pad() -> Result<(), String> {
     write_rule().map_err(|e| format!("{}: {e}", rule.display()))?;
     // The rule covers the pad when it reconnects. The nodes there now are
     // also changed by hand, so that does not depend on udev's timing.
-    reapply_rules(&hide::pad_nodes());
-    let failed: Vec<String> = hide::pad_nodes()
+    reapply_rules(&hide::pad_nodes(), "change");
+    // With the rule in place the new nodes are born hidden.
+    let taken = take_back();
+    let mut failed: Vec<String> = hide::pad_nodes()
         .iter()
         .filter_map(|n| match set_access(&n.dev, gid, 0o660) {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => Some(format!("{}: {e}", n.dev.display())),
             _ => None,
         })
         .collect();
+    failed.extend(taken.err());
     if failed.is_empty() {
         return Ok(());
     }
@@ -125,7 +164,7 @@ fn show_pad() -> Result<(), String> {
             failed.push(format!("{}: {e}", node.dev.display()));
         }
     }
-    reapply_rules(&hide::pad_nodes());
+    reapply_rules(&hide::pad_nodes(), "add");
     // And if they did not, the person who asked still gets their pad.
     if let Some(uid) = std::env::var("PKEXEC_UID").ok().and_then(|u| u.parse::<u32>().ok()).filter(|u| *u != 0) {
         for node in nodes.iter().filter(|n| !has_acl(&n.dev)) {

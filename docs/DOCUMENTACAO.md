@@ -125,6 +125,7 @@ Não conhece configuração, perfil nem interface.
 | `discovery` | Achar os nós por VID:PID no sysfs; bateria do kernel | `Node`, `Bus`, `nodes()`, `battery_of()` |
 | `hidraw` | Abrir, ler, escrever, feature reports, sondar presença | `HidRaw`, `NodeState`, `probe()` |
 | `link` | Dizer se a ligação é cabo, dongle ou Bluetooth | `Link`, `identify()`, `guess()` |
+| `haptics` | Vibração pelo som no Bluetooth: pacotes do relatório `0x32` | `Stream` |
 | `device` | Escritor que reencontra o nó; leitor em thread própria | `DualSense`, `InputReader` |
 | `input` | Decodificar relatórios de entrada | `InputState`, `Button`, `parse()` |
 | `output` | Montar o bloco de estado e os relatórios de saída | `Output`, `PlayerLeds`, `scale_color()` |
@@ -215,6 +216,7 @@ Os outros módulos do crate não conhecem o `Service`:
 | `bridge` | Ponte UDP: recebe, guarda o estado desejado e aplica |
 | `dsx` | Decodifica os pacotes; puro, sem rede nem controle |
 | `pipewire` | Saídas, pares de canais, isolar um app, tom de teste |
+| `bt_haptics` | O som do PC, filtrado, para um controle no Bluetooth |
 | `audio_setup` | Confere e faz a configuração do PipeWire |
 | `virtual_mode` | Mantém o controle virtual vivo |
 | `hide` | Decide quando esconder e chama o ajudante |
@@ -691,6 +693,15 @@ ds5-app ──executa──> ds5-open (setgid ds5hide)
 - **Nós escondidos:** o hidraw, o gamepad e os sensores de movimento. O touchpad
   e o conector de fone ficam visíveis.
 - **Ajudante:** aceita só `hide`, `show` e `status`, sem nenhum caminho.
+- **Quem já estava com o controle aberto**, como a Steam, o perde: permissão só
+  vale para quem abre depois. O ajudante solta e prende de novo o driver do kernel
+  (`unbind`/`bind`), como se o controle fosse desplugado por um instante, e os nós
+  novos já nascem escondidos. A ligação não cai. Só acontece nos controles que
+  outro programa segura (`hide::holders`), menos o app que pediu (`hide::lineage`).
+- **Nesse segundo**, `Virtual::hold` mantém o controle virtual, com os botões
+  soltos, e o monitoramento espera (`Service::hiding`), para não anunciar uma
+  desconexão.
+- **Ao mostrar**, o evento do udev é `add`, para os programas procurarem de novo.
 - **`ds5-open`:** recebe um nome de dispositivo, nunca um caminho, e só entrega
   nós que estejam no grupo.
 - **Regra udev:** fica em `/run`, então reiniciar o PC sempre desfaz. O número
@@ -702,8 +713,7 @@ assim que o motivo acaba. Enquanto o controle dorme, ele continua escondido, par
 o jogo não ver o DualSense a cada reconexão.
 
 **Não é uma barreira de segurança.** Um programa feito para isso também pode
-chamar o `ds5-open`. E quem já estava com o controle aberto, como a Steam,
-precisa ser reaberto.
+chamar o `ds5-open`.
 
 ## 10. Áudio e PipeWire
 
@@ -742,6 +752,12 @@ certo, ele é religado.
 
 Os comandos externos passam pelo trait `Runner`, que os testes substituem.
 
+**No Bluetooth do PC** o controle não é uma placa de som. `bt_haptics` grava a saída
+do PC, ou um nó solto (`ds5-haptics-bluetooth`) ao qual só o app isolado é ligado,
+passa o som pelo mesmo filtro do firmware do DS5Dongle (graves até 80 Hz, com os
+impactos realçados) e envia ao controle. `service/bluetooth.rs` o liga e desliga
+conforme o ajuste, a ligação e o app isolado. Em silêncio, para de enviar.
+
 ## 11. Protocolos
 
 ### Relatórios do controle
@@ -752,6 +768,7 @@ Os comandos externos passam pelo trait `Runner`, que os testes substituem.
 | `0x31` | entrada | corpo no byte 2 | Estado por Bluetooth |
 | `0x02` | saída | 48 bytes | Id e bloco de estado (47 bytes) |
 | `0x31` | saída | 78 bytes | Bloco de estado, sequência e CRC32 |
+| `0x32` | saída | 142 bytes | Vibração pelo som no Bluetooth: 32 quadros estéreo de 8 bits a 3 kHz, a cada 10,7 ms, e CRC32 |
 
 O CRC do Bluetooth é calculado sobre o byte `0xA2` seguido do relatório.
 
@@ -776,7 +793,7 @@ decide a cada volta do monitoramento:
 | Ligação | Usa a marca |
 |---|---|
 | Cabo | Enquanto o app escreve sem parar (ponte DSX ou gatilhos por áudio) e nenhum som vai para os atuadores deste controle |
-| Bluetooth | Sempre: não há áudio até o controle |
+| Bluetooth | Sempre, menos com a vibração pelo som ligada |
 | Dongle | Se o firmware avisa que entende (bit 2 das marcas do relatório `0xF9`) |
 
 No dongle, isso pede a mudança de `tools/dongle/keep-motors.patch`, que se aplica
@@ -1086,7 +1103,7 @@ cargo run -p ds5-service --example audio
 | "Controle bloqueado" | Falta regra udev; instale `steam-devices` ou `game-devices-udev` |
 | A versão nova não aparece | O app antigo segue na bandeja; use **Sair** |
 | A ponte não sobe | Outro programa está na porta 6969 |
-| O jogo vê dois controles | Ligue o esconderijo e reabra a Steam |
+| O jogo vê dois controles | Ligue o esconderijo; se o jogo já estava aberto, reabra-o |
 | O controle não vibra com o som | Em Áudio, veja **Configuração do PipeWire** |
 | DualShock 4 indisponível | Rode `./install.sh --uhid` |
 | A cor da luz muda sozinha | "Barra de luz mostra a bateria" está ligada no Dongle |
@@ -1098,7 +1115,8 @@ cargo run -p ds5-service --example audio
 - **Teclado e leitor de tela.** Botões e interruptores do iced 0.13 não recebem
   foco pelo teclado.
 - **Ganho automático** só no par AUX0/1 e ainda não testado em um dongle real.
-- **Bluetooth do PC** não leva áudio ao controle: não há vibração pelo som.
+- **Bluetooth do PC:** a vibração pelo som é enviada pelo app, em 8 bits e 3 kHz.
+  O alto-falante e o microfone do controle não funcionam por ele.
 - **Só um controle.** Com mais de um, vale o primeiro que estiver enviando dados.
 - **Vibração do próprio jogo.** Um comando do app ainda a corta no dongle sem o
   firmware modificado e, no cabo, quando há som indo para os atuadores.
@@ -1121,6 +1139,7 @@ crédito, a mesma licença e nenhum uso comercial.
 | `assets/controller/` | [dualsense-tester](https://github.com/daidr/dualsense-tester), MIT; veja `CREDITS.md` na pasta |
 | `assets/gamepad-pack/` | [Gamepad Asset Pack](https://github.com/AL2009man/Gamepad-Asset-Pack), MIT; veja `CREDITS.md` na pasta |
 | `assets/ds4/` | [ds4linux](https://github.com/PalashDalsaniya/ds4linux), MIT |
+| `crates/ds5/src/haptics.rs` | Código próprio. O formato dos pacotes foi descoberto por Sdore, no [SAxense](https://apps.sdore.me/SAxense), e é também o do firmware do [DS5Dongle](https://github.com/loteran/DS5Dongle), de awalol |
 | `tools/dongle/` | Mudança no firmware do [DS5Dongle](https://github.com/loteran/DS5Dongle), MIT |
 | `assets/linux/` | [ProtonDB](https://www.protondb.com), ODbL 1.0, e [GE-Proton](https://github.com/GloriousEggroll/proton-ge-custom); veja `LICENSE.md` na pasta |
 | `assets/pcgamingwiki/` | [PCGamingWiki](https://www.pcgamingwiki.com), CC BY-NC-SA 3.0; veja `LICENSE.md` na pasta |

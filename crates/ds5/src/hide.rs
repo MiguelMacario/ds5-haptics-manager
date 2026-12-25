@@ -78,6 +78,60 @@ pub fn pad_nodes() -> Vec<PadNode> {
     pad_nodes_in(Path::new(discovery::SYSFS), Path::new(discovery::DEV))
 }
 
+/// The pads as the kernel's HID devices, each with the nodes it made.
+pub fn pads() -> Vec<(PathBuf, Vec<PadNode>)> {
+    pads_of(pad_nodes())
+}
+
+fn pads_of(nodes: Vec<PadNode>) -> Vec<(PathBuf, Vec<PadNode>)> {
+    let mut pads: Vec<(PathBuf, Vec<PadNode>)> = Vec::new();
+    for node in nodes {
+        // The hidraw node comes first, and the others are under its device.
+        if node.is_hidraw() {
+            let Ok(device) = node.sys.join("device").canonicalize() else { continue };
+            pads.push((device, vec![node]));
+        } else if let Some((_, nodes)) = pads.last_mut() {
+            nodes.push(node);
+        }
+    }
+    pads
+}
+
+/// Other programs holding one of these nodes open, by name. Processes that
+/// this one may not look into are not seen: root sees them all.
+pub fn holders(nodes: &[PadNode], except: &[u32]) -> Vec<String> {
+    holders_in(Path::new("/proc"), nodes, except)
+}
+
+fn holders_in(proc: &Path, nodes: &[PadNode], except: &[u32]) -> Vec<String> {
+    let mut names = Vec::new();
+    for entry in fs::read_dir(proc).into_iter().flatten().flatten() {
+        let Some(pid) = entry.file_name().to_string_lossy().parse::<u32>().ok().filter(|p| !except.contains(p)) else { continue };
+        let Ok(fds) = fs::read_dir(entry.path().join("fd")) else { continue };
+        if fds.flatten().any(|fd| fs::read_link(fd.path()).is_ok_and(|target| nodes.iter().any(|n| n.dev == target))) {
+            let name = fs::read_to_string(entry.path().join("comm")).unwrap_or_default().trim().to_string();
+            names.push(if name.is_empty() { pid.to_string() } else { name });
+        }
+    }
+    names.sort();
+    names.dedup();
+    names
+}
+
+/// This process and the ones that started it, up to the first.
+pub fn lineage(pid: u32) -> Vec<u32> {
+    let mut line = vec![pid];
+    // The name may hold spaces and parentheses: what counts is after it.
+    let parent = |pid: u32| {
+        let stat = fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
+        stat.rsplit_once(')')?.1.split_whitespace().nth(1)?.parse().ok()
+    };
+    while let Some(pid) = parent(line[line.len() - 1]).filter(|p| *p > 1 && !line.contains(p)) {
+        line.push(pid);
+    }
+    line
+}
+
 fn sorted_children(dir: &Path) -> Vec<PathBuf> {
     let mut children: Vec<PathBuf> = fs::read_dir(dir).map(|d| d.flatten().map(|e| e.path()).collect()).unwrap_or_default();
     children.sort();
@@ -237,6 +291,26 @@ mod tests {
     }
 
     #[test]
+    fn the_programs_holding_the_pad_are_named() {
+        let root = std::env::temp_dir().join(format!("ds5-holders-{}", std::process::id()));
+        let node = PadNode { dev: "/dev/hidraw8".into(), sys: PathBuf::new() };
+        for (pid, name, target) in [(10, "steam", "/dev/hidraw8"), (11, "bash", "/dev/null"), (12, "ds5-app", "/dev/hidraw8")] {
+            let dir = root.join(pid.to_string());
+            fs::create_dir_all(dir.join("fd")).unwrap();
+            fs::write(dir.join("comm"), format!("{name}\n")).unwrap();
+            std::os::unix::fs::symlink(target, dir.join("fd/3")).unwrap();
+        }
+        assert_eq!(holders_in(&root, &[node], &[12]), ["steam"]);
+        fs::remove_dir_all(&root).ok();
+    }
+
+    #[test]
+    fn the_lineage_goes_up_to_who_started_it() {
+        let line = lineage(std::process::id());
+        assert_eq!(line[..2], [std::process::id(), std::os::unix::process::parent_id()]);
+    }
+
+    #[test]
     fn the_group_is_found_by_exact_name() {
         let file = "root:x:0:\nds5hide2:x:7:\nds5hide:x:951:\n";
         assert_eq!(gid_in(file, "ds5hide"), Some(951));
@@ -265,6 +339,9 @@ mod tests {
         let devs: Vec<String> = nodes.iter().map(|n| n.dev.display().to_string()).collect();
         assert_eq!(devs, ["/dev/hidraw8", "/dev/input/event12", "/dev/input/js0", "/dev/input/event13", "/dev/input/js1"]);
         assert!(nodes[0].is_hidraw() && !nodes[1].is_hidraw());
+        let pads = pads_of(nodes.clone());
+        assert_eq!((pads.len(), pads[0].1.len()), (1, 5));
+        assert_eq!(pads[0].0, hidraw.canonicalize().unwrap());
         assert_eq!(nodes[2].sys, hidraw.join("input/input12/js0"));
         fs::remove_dir_all(&root).ok();
     }

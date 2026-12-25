@@ -124,7 +124,7 @@ impl App {
         ));
         if hide.enabled && hide.installed {
             mode_body = mode_body.push(self.notice(
-                "Quem já estava com o DualSense aberto continua com ele. Depois de escolher o modo, feche e abra de novo a Steam e o jogo.",
+                "Pode trocar com a Steam aberta: ela passa a ver só o controle virtual em cerca de um segundo. Um jogo já aberto pode precisar ser reaberto.",
                 t.accent,
             ));
         }

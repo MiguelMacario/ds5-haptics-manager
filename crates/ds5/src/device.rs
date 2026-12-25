@@ -89,6 +89,13 @@ impl DualSense {
         }
     }
 
+    /// The node was made again by the kernel: it is looked for on the next
+    /// report.
+    pub fn reopen(&mut self) {
+        self.drop_node();
+        self.last_attempt = None;
+    }
+
     /// Opens the first writable DualSense node (rate-limited after failures).
     fn ensure_open(&mut self) -> Result<()> {
         if self.raw.is_some() {
@@ -262,9 +269,13 @@ impl Drop for InputReader {
 /// How long to wait before looking for a controller again. Cut short when
 /// the reader is dropped.
 const LOOK_AGAIN: Duration = Duration::from_secs(1);
+/// For a while after losing it: it may only have been plugged again.
+const LOOK_SOON: Duration = Duration::from_millis(100);
+const SOON: Duration = Duration::from_secs(4);
 
 fn read_loop(latest: &Mutex<Option<InputState>>, stop: &AtomicBool) {
     let mut buffer = [0u8; 128];
+    let mut lost: Option<Instant> = None;
     while !stop.load(Ordering::Relaxed) {
         // (Re)open: the dongle re-enumerates by itself now and then.
         let Some((mut raw, path)) = live_first()
@@ -272,7 +283,7 @@ fn read_loop(latest: &Mutex<Option<InputState>>, stop: &AtomicBool) {
             .find_map(|n| Some((HidRaw::open(&n.path, false, true).ok()?, n.path)))
         else {
             *latest.lock().unwrap() = None;
-            thread::park_timeout(LOOK_AGAIN);
+            thread::park_timeout(if lost.is_some_and(|l| l.elapsed() < SOON) { LOOK_SOON } else { LOOK_AGAIN });
             continue;
         };
         // Live means "reports that change": the DS5Dongle v0.7.2 repeats the
@@ -314,7 +325,8 @@ fn read_loop(latest: &Mutex<Option<InputState>>, stop: &AtomicBool) {
                 }
                 Err(_) => {
                     *latest.lock().unwrap() = None;
-                    thread::park_timeout(LOOK_AGAIN);
+                    lost = Some(Instant::now());
+                    thread::park_timeout(LOOK_SOON);
                     break;
                 }
             }

@@ -1,15 +1,29 @@
 ---
 title: Vibração pelo som
-description: Transforme o som em vibração, de todo o PC ou só do jogo, pelo cabo ou pelo dongle.
+description: Transforme o som em vibração, de todo o PC ou só do jogo, pelo cabo, pelo dongle ou pelo Bluetooth.
 tableOfContents: false
 ---
 
-O app pode transformar o som do PC em vibração. Precisa do **cabo** ou do **DS5Dongle**: o Bluetooth do PC não leva som até o controle.
+O app pode transformar o som do PC em vibração, com o controle no **cabo**, no **DS5Dongle** ou no **Bluetooth do PC**.
+
+## No cabo ou no DS5Dongle
 
 1. Abra **Áudio**. O app confere se o PipeWire está pronto.
 2. Se faltar algo, clique em **Configurar automaticamente**.
 
 É preciso o WirePlumber 0.5 ou mais novo. Pelo cabo, o som vai direto para os motores, sem filtro. Com o dongle, o firmware filtra os graves e ajusta a força.
+
+## No Bluetooth do PC
+
+1. Conecte o controle pelo Bluetooth e abra **Áudio**.
+2. Ligue **Vibração pelo som no Bluetooth**. Ela começa desligada.
+3. Ajuste a **Força**. Acima de 100%, sons baixos vibram mais.
+
+Não precisa de nada instalado além do app. Enquanto há som, a bateria do controle gasta um pouco mais.
+
+:::note[Bom saber]
+Se um jogo já faz o controle vibrar por conta própria no Bluetooth, desligue essa opção enquanto joga, para as duas vibrações não se misturarem.
+:::
 
 ## Só o som do jogo
 

@@ -21,6 +21,7 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use ds5::device::InputReader;
+use ds5::InputState;
 use ds5::virtual_pad::{Ds4Output, DualShock4, Xbox360Pad};
 
 /// The DualSense and the DualSense Edge.
@@ -147,8 +148,13 @@ pub struct Virtual {
     mode: Mode,
     stop: Arc<AtomicBool>,
     status: Arc<Mutex<Status>>,
+    /// Until then it stays, even with no live input.
+    hold: Arc<Mutex<Option<Instant>>>,
     thread: Option<JoinHandle<()>>,
 }
+
+/// How long the virtual pad waits for the real one to be plugged again.
+const HOLD: Duration = Duration::from_secs(6);
 
 impl Virtual {
     /// Starts `mode` (does nothing for `None`). `forward` receives the
@@ -156,15 +162,16 @@ impl Virtual {
     pub fn start(mode: Mode, assets: PathBuf, forward: Arc<ForwardFn>) -> Virtual {
         let stop = Arc::new(AtomicBool::new(false));
         let status = Arc::new(Mutex::new(Status::default()));
+        let hold = Arc::new(Mutex::new(None));
         let thread = (mode != Mode::None).then(|| {
             session_env(true);
-            let (stop, status) = (stop.clone(), status.clone());
+            let (stop, status, hold) = (stop.clone(), status.clone(), hold.clone());
             thread::Builder::new()
                 .name("ds5-virtual".into())
-                .spawn(move || run(mode, &assets, &stop, &status, &*forward))
+                .spawn(move || run(mode, &assets, &stop, &status, &hold, &*forward))
                 .expect("spawn ds5-virtual")
         });
-        Virtual { mode, stop, status, thread }
+        Virtual { mode, stop, status, hold, thread }
     }
 
     pub fn mode(&self) -> Mode {
@@ -173,6 +180,14 @@ impl Virtual {
 
     pub fn status(&self) -> Status {
         self.status.lock().map(|s| s.clone()).unwrap_or_default()
+    }
+
+    /// The real pad is about to go for a moment: this one must not go with
+    /// it, or the game would be left with none. Its buttons are let go.
+    pub fn hold(&self) {
+        if let Ok(mut hold) = self.hold.lock() {
+            *hold = Some(Instant::now() + HOLD);
+        }
     }
 
     pub fn stop(mut self) {
@@ -214,7 +229,7 @@ fn write_marker(mode: Mode, on: bool) {
     }
 }
 
-fn run(mode: Mode, assets: &std::path::Path, stop: &AtomicBool, status: &Mutex<Status>, forward: &ForwardFn) {
+fn run(mode: Mode, assets: &std::path::Path, stop: &AtomicBool, status: &Mutex<Status>, hold: &Mutex<Option<Instant>>, forward: &ForwardFn) {
     let reader = InputReader::start();
     let descriptor = std::fs::read(assets.join("ds4/report_descriptor.bin")).unwrap_or_default();
     let mut pad: Option<Pad> = None;
@@ -265,7 +280,15 @@ fn run(mode: Mode, assets: &std::path::Path, stop: &AtomicBool, status: &Mutex<S
             }
             None => {
                 // No live input: no virtual pad (no stuck buttons).
-                if pad.is_some() && last_input.elapsed() > Duration::from_millis(500) {
+                let held = hold.lock().is_ok_and(|h| h.is_some_and(|until| Instant::now() < until));
+                if held {
+                    let still = InputState::default();
+                    let _ = match pad.as_mut() {
+                        Some(Pad::Xbox(p)) => p.publish(&still),
+                        Some(Pad::Ds4(p)) => p.publish(&still),
+                        None => Ok(()),
+                    };
+                } else if pad.is_some() && last_input.elapsed() > Duration::from_millis(500) {
                     pad = None;
                     write_marker(mode, false);
                     set_status(status, false, None);
