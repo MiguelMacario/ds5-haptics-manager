@@ -917,8 +917,8 @@ impl App {
         container(row![self.sidebar(), page]).style(t.page()).into()
     }
 
-    /// A panel that floats beside the page: the controller, the pages, and
-    /// the settings at the foot.
+    /// Along the edge of the window, a hairline away from the page: the
+    /// controller, the pages, and the settings at the foot.
     fn sidebar(&self) -> Element<'_, Message> {
         let t = self.t;
         let entry = |page: Page| -> Element<'_, Message> {
@@ -947,8 +947,8 @@ impl App {
             entry(Page::Configuracoes),
         ]
         .spacing(12);
-        let panel = container(panel).padding(10).width(224).height(Length::Fill).style(t.sidebar());
-        container(panel).padding(iced::Padding { top: 12.0, right: 0.0, bottom: 12.0, left: 12.0 }).into()
+        let panel = container(panel).padding([16, 12]).width(228).height(Length::Fill).style(t.sidebar());
+        row![panel, container(Space::with_width(1)).height(Length::Fill).style(t.divider())].into()
     }
 
     /// The controller at a glance, on every page; it leads to Início.

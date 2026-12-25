@@ -197,12 +197,9 @@ impl Tokens {
         }
     }
 
-    /// A card in the sidebar's own shade.
+    /// The side of the window, in its own shade.
     pub fn sidebar(self) -> impl Fn(&Theme) -> container::Style {
-        move |theme| container::Style {
-            background: Some(self.sidebar_fill().into()),
-            ..self.card()(theme)
-        }
+        move |_| container::Style { background: Some(self.sidebar_fill().into()), text_color: Some(self.text), ..Default::default() }
     }
 
     pub fn page(self) -> impl Fn(&Theme) -> container::Style {

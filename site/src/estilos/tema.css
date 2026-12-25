@@ -70,11 +70,8 @@ header.header { border-width: 0 0 1px; box-shadow: none; }
 [data-has-sidebar] .main-pane > main { margin: 14px; border-radius: 22px; overflow: clip; }
 [data-has-sidebar] .main-frame { background: none; }
 @media (min-width: 50rem) {
-  /* Um painel solto da borda, como a lateral do app. */
-  .right-sidebar { padding: calc(var(--sl-nav-height) + 14px) 14px 14px 0; }
-  .right-sidebar { width: var(--sl-sidebar-width); }
-  .right-sidebar-panel { border: 1px solid var(--linha); border-radius: 20px; background: var(--vidro); box-shadow: inset 0 1px 0 var(--brilho); -webkit-backdrop-filter: blur(22px) saturate(1.35); backdrop-filter: blur(22px) saturate(1.35); }
-  .sidebar-pane { inset: calc(var(--sl-nav-height) + 14px) auto 14px 14px !important; width: calc(var(--sl-sidebar-width) - 14px) !important; border: 1px solid var(--linha) !important; border-radius: 20px; background: var(--vidro) !important; -webkit-backdrop-filter: blur(22px) saturate(1.35); backdrop-filter: blur(22px) saturate(1.35); scrollbar-width: thin; scrollbar-gutter: auto !important; }
+  /* Encostado na borda, de cima a baixo, como a lateral do app. */
+  .sidebar-pane { background: var(--vidro) !important; -webkit-backdrop-filter: blur(22px) saturate(1.35); backdrop-filter: blur(22px) saturate(1.35); scrollbar-width: thin; scrollbar-gutter: auto !important; }
 }
 @media (max-width: 49.99rem) { [data-has-sidebar] .main-pane > main { margin: 8px; border-radius: 16px; } }
 
