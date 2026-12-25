@@ -19,6 +19,8 @@ O app pode transformar o som do PC em vibração, com o controle no **cabo**, no
 2. Ligue **Vibração pelo som no Bluetooth**. Ela começa desligada.
 3. Ajuste a **Força**. Acima de 100%, sons baixos vibram mais.
 
+![A página Áudio com o controle no Bluetooth do PC: a chave, a força e o app isolado](../../../../../docs/imagens/bluetooth.png)
+
 Não precisa de nada instalado além do app. Enquanto há som, a bateria do controle gasta um pouco mais.
 
 :::note[Bom saber]

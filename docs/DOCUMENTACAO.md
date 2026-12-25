@@ -1133,16 +1133,21 @@ Os dados de `assets/pcgamingwiki/` **não** são MIT: vêm do
 [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/), que pede
 crédito, a mesma licença e nenhum uso comercial.
 
+A lista completa, com autores e licenças, está nos
+[créditos do README](../README.md#créditos). Por pasta:
+
 | Material | Origem |
 |---|---|
 | `audio/` | [DS5Dongle](https://github.com/loteran/DS5Dongle); veja `audio/LICENSE-DS5Dongle` |
 | `assets/controller/` | [dualsense-tester](https://github.com/daidr/dualsense-tester), MIT; veja `CREDITS.md` na pasta |
 | `assets/gamepad-pack/` | [Gamepad Asset Pack](https://github.com/AL2009man/Gamepad-Asset-Pack), MIT; veja `CREDITS.md` na pasta |
 | `assets/ds4/` | [ds4linux](https://github.com/PalashDalsaniya/ds4linux), MIT |
-| `crates/ds5/src/haptics.rs` | Código próprio. O formato dos pacotes foi descoberto por Sdore, no [SAxense](https://apps.sdore.me/SAxense), e é também o do firmware do [DS5Dongle](https://github.com/loteran/DS5Dongle), de awalol |
+| `crates/ds5/src/haptics.rs` | Código próprio. O formato dos pacotes foi descoberto por Sdore, no [SAxense](https://apps.sdore.me/SAxense) |
+| `crates/ds5-service/src/bt_haptics.rs` | Código próprio. O filtro segue o do firmware do [DS5Dongle](https://github.com/loteran/DS5Dongle), de loteran e awalol |
 | `tools/dongle/` | Mudança no firmware do [DS5Dongle](https://github.com/loteran/DS5Dongle), MIT |
 | `assets/linux/` | [ProtonDB](https://www.protondb.com), ODbL 1.0, e [GE-Proton](https://github.com/GloriousEggroll/proton-ge-custom); veja `LICENSE.md` na pasta |
 | `assets/pcgamingwiki/` | [PCGamingWiki](https://www.pcgamingwiki.com), CC BY-NC-SA 3.0; veja `LICENSE.md` na pasta |
+| `site/src/fontes/` | Adwaita Sans, do projeto GNOME, a partir da [Inter](https://github.com/rsms/inter); OFL 1.1, veja a licença na pasta |
 | `assets/icons/ui/` | Lucide; veja `LICENSE-lucide` na pasta |
 | `assets/sounds/` | Feito para este projeto, só com síntese (`tools/sound/`); MIT |
 

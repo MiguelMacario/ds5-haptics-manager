@@ -37,6 +37,7 @@ export default defineConfig({
           items: ['instalar', 'primeiro-uso', 'gatilhos', 'perfis', 'jogos', 'vibracao', 'modo', 'dongle', 'avisos', 'problemas', 'atualizar'].map((p) => `guia/${p}`),
         },
         { label: 'Código', collapsed: true, items: codigo.map((p) => `codigo/${p.pagina}`) },
+        { label: 'Créditos', link: '/creditos/' },
       ],
     }),
   ],

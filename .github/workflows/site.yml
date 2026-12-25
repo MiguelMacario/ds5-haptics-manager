@@ -3,7 +3,7 @@ name: Site
 on:
   push:
     branches: [main]
-    paths: ["site/**", "docs/**", "assets/sounds/**", "assets/icons/ui/**", "crates/ds5/src/presets.rs", ".github/workflows/site.yml"]
+    paths: ["site/**", "docs/**", "README.md", "assets/sounds/**", "assets/icons/ui/**", "crates/ds5/src/presets.rs", ".github/workflows/site.yml"]
   workflow_dispatch:
 
 permissions:

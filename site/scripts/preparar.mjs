@@ -66,6 +66,13 @@ function preparar() {
     writeFileSync(new URL(`${codigo[i].pagina}.md`, pasta), `---\n${JSON.stringify(cabeca)}\n---\n${corpo}`);
   });
 
+  // The credits are written once, in the README.
+  const leiame = readFileSync(new URL('README.md', raiz), 'utf8');
+  const creditos = leiame.split(/^## /m).find((parte) => parte.startsWith('Créditos\n'));
+  if (!creditos) throw new Error('o README não tem a seção Créditos');
+  const cabeca = { title: 'Créditos', description: 'Os projetos e as pessoas por trás do DS5 Haptics Manager.', editUrl: `${REPO}/edit/main/README.md`, tableOfContents: false };
+  writeFileSync(new URL('site/src/content/docs/creditos.md', raiz), `---\n${JSON.stringify(cabeca)}\n---\n${creditos.replace(/^Créditos\n/, '').replace(/^###/gm, '##')}`);
+
   const publica = new URL('site/public/', raiz);
   mkdirSync(publica, { recursive: true });
   copyFileSync(new URL('docs/logo/kit/icone/icone.svg', raiz), new URL('icone.svg', publica));

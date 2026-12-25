@@ -1,5 +1,6 @@
 //! Vibration by sound on the computer's own Bluetooth: what the DS5Dongle's
-//! firmware does with the sound it gets, done here. See [`ds5::haptics`].
+//! firmware (by loteran and awalol) does with the sound it gets, done here.
+//! See [`ds5::haptics`].
 
 use std::io;
 use std::path::{Path, PathBuf};

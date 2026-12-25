@@ -1,9 +1,9 @@
 # DS5 Haptics Manager
 
-App de desktop para Linux que controla o DualSense (PS5): gatilhos adaptativos,
-luzes, vibração a partir do som, perfis por jogo e as configurações do
-[DS5Dongle](https://github.com/loteran/DS5Dongle). Escrito em Rust, com a
-interface em [iced](https://iced.rs).
+App de desktop para Linux que controla o DualSense (PS5) pelo cabo, pelo Bluetooth
+ou pelo [DS5Dongle](https://github.com/loteran/DS5Dongle): gatilhos adaptativos,
+luzes, vibração a partir do som, perfis por jogo e as configurações do dongle.
+Escrito em Rust, com a interface em [iced](https://iced.rs).
 
 **[Site e guia de uso](https://miguelmacario.github.io/ds5-haptics-manager/)**
 
@@ -24,7 +24,8 @@ interface em [iced](https://iced.rs).
 - **Perfis por jogo:** aplicados sozinhos quando o jogo da Steam abre, ou à mão.
 - **Jogos:** mostra quais usam o DualSense, e o que fazer no Linux,
   com dados do PCGamingWiki, da Steam, do GE-Proton e do ProtonDB.
-- **Controle virtual:** o DualSense aparece como Xbox 360 ou DualShock 4.
+- **Controle virtual:** o DualSense aparece como Xbox 360 ou DualShock 4. A troca
+  vale com a Steam aberta.
 - **Ponte DSX:** recebe comandos de jogos e mods que falam com o DSX.
 - **Dongle:** lê, altera, exporta e importa a configuração do DS5Dongle.
 
@@ -79,9 +80,11 @@ Wayland; em outros sistemas ainda foi pouco testado.
 | `--hide` / `--no-hide` | Esconder o DualSense dos outros programas | sim |
 | `--uninstall` | Remover o app, mantendo ajustes e perfis | não |
 
-Para a vibração pelo som não é preciso usar o terminal: em **Áudio**, o app
-confere se o PipeWire está pronto e oferece **Configurar automaticamente**.
-Precisa do WirePlumber 0.5 ou mais novo.
+Para a vibração pelo som não é preciso usar o terminal. Em **Áudio**:
+
+- **No cabo ou no dongle**, o app confere se o PipeWire está pronto e oferece
+  **Configurar automaticamente**. Precisa do WirePlumber 0.5 ou mais novo.
+- **No Bluetooth do PC**, basta ligar a chave. Ela começa desligada.
 
 Depois de atualizar, saia do app pela bandeja e abra de novo: fechar a janela
 só o esconde.
@@ -105,10 +108,62 @@ terminal. O `install.sh` mostra a linha pronta no fim.
 
 - [Documentação do código](docs/DOCUMENTACAO.md): arquitetura, módulos,
   protocolos, arquivos, testes e limitações.
+- [Guia de uso](https://miguelmacario.github.io/ds5-haptics-manager/guia/primeiro-uso/).
 - [Guia do logo](docs/logo/kit/GUIA.md).
+
+## Créditos
+
+Este projeto só existe porque outras pessoas publicaram o trabalho delas.
+
+### Material que vem junto
+
+| O quê | De quem | Licença | Onde |
+|---|---|---|---|
+| Integração de áudio com o PipeWire | [DS5Dongle](https://github.com/loteran/DS5Dongle), de loteran, a partir do [projeto de awalol](https://github.com/awalol/DS5Dongle) | MIT | `audio/` |
+| Mudança opcional no firmware do dongle | [DS5Dongle](https://github.com/loteran/DS5Dongle), de loteran e awalol | MIT | `tools/dongle/` |
+| Imagem do controle, no Início e no site | [Gamepad Asset Pack](https://github.com/AL2009man/Gamepad-Asset-Pack), de Al. Lopez (AL2009man) | MIT | `assets/gamepad-pack/` |
+| Desenho das peças do controle, na página Teste e no site | [dualsense-tester](https://github.com/daidr/dualsense-tester), de Xuezhou Dai (daidr) | MIT | `assets/controller/` |
+| Descrição do DualShock 4 virtual | [ds4linux](https://github.com/PalashDalsaniya/ds4linux), de Palash Dalsaniya | MIT | `assets/ds4/` |
+| Ícones da interface | [Lucide](https://lucide.dev) e colaboradores | ISC | `assets/icons/ui/` |
+| Fonte do site, Adwaita Sans | [Inter](https://github.com/rsms/inter) e projeto GNOME | OFL 1.1 | `site/src/fontes/` |
+
+### Dados sobre os jogos
+
+| O quê | De quem | Licença | Onde |
+|---|---|---|---|
+| O que cada jogo usa do DualSense | [PCGamingWiki](https://www.pcgamingwiki.com) e colaboradores | CC BY-NC-SA 3.0, sem uso comercial | `assets/pcgamingwiki/` |
+| Relatos de jogos no Linux | [ProtonDB](https://www.protondb.com) e quem os escreveu | ODbL 1.0 | `assets/linux/` |
+| Jogos com ajustes próprios | [GE-Proton](https://github.com/GloriousEggroll/proton-ge-custom), de GloriousEggroll | lidos do projeto | `assets/linux/` |
+
+O app também consulta a loja da Steam e, com a sua chave, as capas do
+[SteamGridDB](https://www.steamgriddb.com). As capas que aparecem nas imagens são
+dos donos de cada jogo.
+
+### Pesquisa em que o código se apoia
+
+Nenhum arquivo destes projetos está aqui, mas o que eles descobriram ou
+documentaram foi essencial:
+
+- **Vibração pelo som no Bluetooth:** o formato dos pacotes foi descoberto por
+  Sdore, no [SAxense](https://apps.sdore.me/SAxense)
+  ([código](https://github.com/egormanga/SAxense)). O filtro que transforma som em
+  vibração segue o do firmware do [DS5Dongle](https://github.com/loteran/DS5Dongle).
+- **Comandos do controle:** o driver `hid-playstation` do Linux, a biblioteca
+  [SDL](https://www.libsdl.org) e o [dualsensectl](https://github.com/nowrep/dualsensectl).
+- **Ponte DSX:** segue os comandos do [DSX](https://dualsensex.com), de Paliverse.
+
+### Feito com
+
+[Rust](https://www.rust-lang.org) e [iced](https://iced.rs) no app;
+[Astro](https://astro.build) e [Starlight](https://starlight.astro.build) no site.
+O logo e os sons foram criados para este projeto.
+
+Nenhum desses projetos tem relação com este nem o endossa. Falta alguém ou há algo
+errado? [Avise](https://github.com/MiguelMacario/ds5-haptics-manager/issues), que
+será corrigido.
 
 ## Licença
 
-O código é [MIT](LICENSE). Os arquivos de `audio/` e parte de `assets/`
-vêm de outros projetos, e os dados de `assets/pcgamingwiki/` são CC BY-NC-SA 3.0,
-sem uso comercial. Os de `assets/linux/` são ODbL 1.0. Veja [Créditos](docs/DOCUMENTACAO.md#17-créditos-e-licenças).
+O código é [MIT](LICENSE). O que vem de outros projetos segue a licença de cada um,
+que está na pasta indicada acima. Atenção aos dados do PCGamingWiki, que **não**
+permitem uso comercial.
