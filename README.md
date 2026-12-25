@@ -17,13 +17,17 @@ interface em [iced](https://iced.rs).
 
 - **Gatilhos:** presets para L2 e R2, e um modo em que eles reagem ao som do jogo.
 - **Luzes:** cor e brilho da barra, e os LEDs de jogador.
-- **Vibração pelo som:** escolhe qual áudio vira vibração, de todo o PC ou de um app só.
+- **Vibração pelo som:** o som do PC vira vibração, pelo cabo ou pelo dongle.
+- **Só o som do jogo no controle:** isole o jogo, e a música e a chamada de voz
+  continuam no fone sem fazer o controle vibrar.
 - **Perfis por jogo:** aplicados sozinhos quando o jogo da Steam abre, ou à mão.
 - **Jogos:** mostra quais usam o DualSense, e o que fazer no Linux,
   com dados do PCGamingWiki, da Steam, do GE-Proton e do ProtonDB.
 - **Controle virtual:** o DualSense aparece como Xbox 360 ou DualShock 4.
 - **Ponte DSX:** recebe comandos de jogos e mods que falam com o DSX.
 - **Dongle:** lê, altera, exporta e importa a configuração do DS5Dongle.
+
+![A página Áudio, onde se isola o som de um app](docs/imagens/audio.png)
 
 ![Os gatilhos, na página Controle](docs/imagens/gatilhos.png)
 

@@ -3,6 +3,7 @@
 // and the colour of the place follows the one that is chosen.
 import { Image } from 'astro:assets';
 import retrato from '../../../assets/gamepad-pack/dualsense-midnight.png';
+import audio from '../../../docs/imagens/audio.png';
 import gatilhos from '../../../docs/imagens/gatilhos.png';
 import inicio from '../../../docs/imagens/inicio.png';
 import jogos from '../../../docs/imagens/jogos.png';
@@ -13,11 +14,12 @@ import Icone from './Icone.astro';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const partes = [
   { id: 'inicio', nome: 'Início', icone: 'gamepad-2', cor: '#1550c8', titulo: 'O DualSense completo no Linux', texto: 'Gatilhos, luz e vibração do controle do PS5, com um perfil para cada jogo.', botao: ['Instalar', '#instalar'], guia: ['Ler o guia', 'guia/primeiro-uso/'] },
-  { id: 'perfis', nome: 'Perfis', icone: 'layers', cor: '#6a3bd0', titulo: 'Um perfil para cada jogo', texto: 'Você ajusta uma vez. Ele entra quando a Steam abre o jogo e sai quando ele fecha.', botao: ['Como criar um perfil', 'guia/perfis/'], img: perfis, alt: 'A página Perfis: a lista de jogos à esquerda e, à direita, o perfil de um jogo com os gatilhos abertos para ajuste' },
+  { id: 'som', nome: 'Som', icone: 'audio-lines', cor: '#a61e63', titulo: 'Só o jogo vibra no controle', texto: 'Isole o som do jogo: a música e a chamada seguem no seu fone, e o controle reage só ao jogo.', botao: ['Ver como funciona', '#som'], guia: ['Ler o guia', 'guia/vibracao/'], img: audio, alt: 'A página Áudio, com o som de um jogo isolado em Isolar um app' },
+  { id: 'perfis', nome: 'Perfis', icone: 'layers', cor: '#6a3bd0', titulo: 'Um perfil para cada jogo', texto: 'Você ajusta uma vez. Ele entra quando a Steam abre o jogo e sai quando ele fecha.', botao: ['Como criar um perfil', 'guia/perfis/'], img: perfis, alt: 'A página Perfis: os jogos à esquerda e, à direita, o perfil de ELDEN RING com os gatilhos abertos para ajuste' },
   { id: 'gatilhos', nome: 'Gatilhos', icone: 'gauge', cor: '#b3261e', titulo: 'Cada gatilho com o seu peso', texto: 'Doze presets, de suave a metralhadora, ou os dois reagindo ao som do jogo.', botao: ['Experimentar', '#gatilhos'], guia: ['Ler o guia', 'guia/gatilhos/'], img: gatilhos, alt: 'A página Controle, com o preset de cada gatilho e a chave dos gatilhos por áudio' },
   { id: 'luzes', nome: 'Luzes', icone: 'lightbulb', cor: '#00809a', titulo: 'A cor que você quiser', texto: 'Cor e brilho da barra de luz, e os LEDs de jogador. Escolha uma cor e veja.' },
-  { id: 'jogos', nome: 'Jogos', icone: 'search', cor: '#1b7a45', titulo: 'O que cada jogo aproveita', texto: 'Quais usam os gatilhos e a vibração, e qual Proton usar.', botao: ['Ver no guia', 'guia/jogos/'], img: jogos, alt: 'A página Jogos, com filtros por recurso e os detalhes de Cyberpunk 2077' },
-  { id: 'codigo', nome: 'Código', icone: 'list', cor: '#56616f', titulo: 'Como ele funciona por dentro', texto: 'Protocolos, módulos e áudio, em 17 páginas.', botao: ['Abrir a documentação', 'codigo/visao-geral/'], img: inicio, alt: 'A página Início do app, com o controle conectado' },
+  { id: 'jogos', nome: 'Jogos', icone: 'search', cor: '#1b7a45', titulo: 'O que cada jogo aproveita', texto: 'Quais usam os gatilhos e a vibração, e qual Proton usar.', botao: ['Ver no guia', 'guia/jogos/'], img: jogos, alt: 'A página Jogos, com filtros por recurso e o que The Witcher 3 usa do DualSense' },
+  { id: 'codigo', nome: 'Código', icone: 'list', cor: '#56616f', titulo: 'Como ele funciona por dentro', texto: 'Protocolos, módulos e áudio, em 17 páginas.', botao: ['Abrir a documentação', 'codigo/visao-geral/'], img: inicio, alt: 'A página Início do app, com o controle conectado pelo cabo' },
 ];
 const cores = [['#00809a', 'Ciano'], ['#1550c8', 'Azul'], ['#6a3bd0', 'Roxo'], ['#c2186b', 'Rosa'], ['#b3261e', 'Vermelho'], ['#a35a00', 'Laranja'], ['#1b7a45', 'Verde']];
 const ir = (para: string) => (para.startsWith('#') ? para : base + para);

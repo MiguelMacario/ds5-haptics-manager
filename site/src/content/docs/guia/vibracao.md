@@ -1,6 +1,6 @@
 ---
 title: Vibração pelo som
-description: Transforme o som do PC em vibração, pelo cabo ou pelo dongle.
+description: Transforme o som em vibração, de todo o PC ou só do jogo, pelo cabo ou pelo dongle.
 tableOfContents: false
 ---
 
@@ -8,6 +8,23 @@ O app pode transformar o som do PC em vibração. Precisa do **cabo** ou do **DS
 
 1. Abra **Áudio**. O app confere se o PipeWire está pronto.
 2. Se faltar algo, clique em **Configurar automaticamente**.
-3. Para usar o som de um programa só, escolha-o em **Isolar um app**.
 
 É preciso o WirePlumber 0.5 ou mais novo. Pelo cabo, o som vai direto para os motores, sem filtro. Com o dongle, o firmware filtra os graves e ajusta a força.
+
+## Só o som do jogo
+
+Por padrão, tudo o que toca no PC faz o controle vibrar. Para que só o jogo chegue a ele:
+
+1. Abra o jogo e espere ele tocar algum som.
+2. Em **Áudio > Isolar um app**, escolha o jogo na lista.
+3. Clique em **Isolar este app**.
+
+![A página Áudio, com o som de um jogo isolado](../../../../../docs/imagens/audio.png)
+
+A música, a chamada de voz e os avisos continuam no seu fone ou na sua caixa, mas não fazem mais o controle vibrar. O som do jogo também continua lá. Se o jogo recriar o som ao pausar ou trocar de cena, o app religa sozinho.
+
+Para desfazer, clique em **Voltar a todo o som do PC**.
+
+:::note[Bom saber]
+O jogo só aparece na lista enquanto está tocando. Se não aparecer, clique em **Atualizar**.
+:::

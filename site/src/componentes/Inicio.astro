@@ -2,6 +2,7 @@
 import presetsRs from '../../../crates/ds5/src/presets.rs?raw';
 import Console from './Console.astro';
 import Icone from './Icone.astro';
+import Isolar from './Isolar.astro';
 import Instalar from './Instalar.astro';
 import { lerPresets } from '../scripts/presets.js';
 import Resposta from './Resposta.astro';
@@ -11,6 +12,8 @@ const presets = lerPresets(presetsRs);
 
 <div class="inicio not-content">
 <Console />
+
+<Isolar />
 
 <section class="bloco" id="gatilhos">
 <h2>Veja a diferença entre os gatilhos</h2>
@@ -31,7 +34,7 @@ const presets = lerPresets(presetsRs);
 <section class="bloco">
 <h2>E mais</h2>
 <ul class="menores">
-<li><Icone nome="vibrate" /><div><strong>Vibração a partir do som</strong>De todo o PC ou de um app só, pelo cabo ou pelo dongle.</div></li>
+<li><Icone nome="gauge" /><div><strong>Gatilhos por áudio</strong>O L2 e o R2 firmam a cada som forte, como um tiro, ou seguem a intensidade, como num motor.</div></li>
 <li><Icone nome="gamepad-2" /><div><strong>Controle virtual</strong>O DualSense aparece como Xbox 360 ou DualShock 4 para os jogos que só entendem esses.</div></li>
 <li><Icone nome="radio" /><div><strong>Ponte DSX</strong>Recebe os comandos de jogos e mods feitos para o DSX.</div></li>
 <li><Icone nome="usb" /><div><strong>Configuração do DS5Dongle</strong>Altera e exporta os ajustes, e guarda cópias para restaurar se eles se perderem.</div></li>

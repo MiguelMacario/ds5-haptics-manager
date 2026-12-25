@@ -1,0 +1,32 @@
+---
+// What "Isolar um app" does, side by side: everything goes on playing in the
+// headphones, and only the game reaches the controller. Works without script.
+import Icone from './Icone.astro';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const fontes = [
+  { nome: 'Jogo', icone: 'gamepad-2', barras: [40, 72, 100, 64, 88, 50, 96, 70, 44, 82, 58, 34] },
+  { nome: 'Música', icone: 'audio-lines', barras: [60, 48, 66, 80, 54, 72, 60, 84, 50, 68, 76, 56] },
+  { nome: 'Chamada de voz', icone: 'mic', barras: [22, 56, 38, 70, 26, 18, 48, 64, 30, 20, 52, 36] },
+];
+---
+
+<section class="bloco" id="som">
+<h2>Só o som do jogo vai para o controle</h2>
+<p>O app transforma o som do PC em vibração. Com o jogo isolado, a música e a conversa não fazem o controle vibrar, e você continua ouvindo tudo.</p>
+<div class="isolar">
+<fieldset class="presets"><legend class="sr-only">O que vira vibração</legend>
+<label><input type="radio" name="origem" value="jogo" checked><span>Só o jogo</span></label>
+<label><input type="radio" name="origem" value="tudo"><span>Todo o som do PC</span></label>
+</fieldset>
+<table class="saidas">
+<thead><tr><th scope="col">O que está tocando</th><th scope="col"><Icone nome="volume-2" />No seu fone</th><th scope="col"><Icone nome="vibrate" />No controle</th></tr></thead>
+<tbody>
+{fontes.map((f, i) => <tr class={i ? 'outra' : undefined}><th scope="row"><Icone nome={f.icone} />{f.nome}</th>
+{['fone', 'controle'].map((onde) => <td class={onde}><i class="onda-som" aria-hidden="true">{f.barras.map((h, n) => <b style={`--h:${h}%;--n:${n * 3 + i}`}></b>)}</i>
+{onde === 'fone' ? <span class="sr-only">Toca</span> : <><span class="vibra sr-only">Vibra</span><span class="quieto">Não vibra</span></>}</td>)}
+</tr>)}
+</tbody></table>
+</div>
+<div class="botoes"><a class="botao cheio" href={`${base}guia/vibracao/`}>Como isolar um jogo</a></div>
+<p class="nota">Funciona pelo cabo e pelo DS5Dongle. O Bluetooth do PC não leva som até o controle.</p>
+</section>

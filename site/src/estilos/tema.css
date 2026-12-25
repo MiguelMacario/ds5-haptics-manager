@@ -158,6 +158,24 @@ figcaption { color: var(--suave); max-width: 44em; margin-bottom: 20px; }
 .ampliar { display: block; border-radius: 14px; cursor: zoom-in; }
 .ampliar img { display: block; width: 100%; border: 1px solid var(--linha); border-radius: 14px; }
 
+/* ---- o som isolado */
+.isolar { margin-top: 32px; padding: 26px 28px 12px; border-radius: 20px; background: var(--cartao); }
+.saidas { width: 100%; margin-top: 18px; border-collapse: collapse; table-layout: fixed; }
+.saidas :is(th, td) { position: relative; text-align: left; font-weight: 400; padding: 16px 14px; border-top: 1px solid var(--linha); height: 76px; vertical-align: middle; }
+.saidas thead :is(th, td) { height: auto; border: 0; color: var(--suave); font-size: 16px; padding-block: 10px; }
+.saidas tbody th { font-weight: 600; padding-left: 0; }
+.saidas thead th:first-child { padding-left: 0; }
+.saidas .icone { margin-right: 10px; }
+.onda-som { display: flex; align-items: center; gap: 4px; height: 40px; }
+.onda-som b { flex: 0 1 6px; height: var(--h); border-radius: 3px; background: var(--suave); animation: barra .46s ease-in-out infinite alternate; animation-delay: calc(var(--n) * -110ms); }
+.controle .onda-som b { background: var(--realce); }
+.saidas td.controle { width: auto; filter: none; }
+.quieto { display: none; color: var(--suave); }
+.isolar:has([value='jogo']:checked) .outra .controle .onda-som, .isolar:has([value='jogo']:checked) .outra .vibra { display: none; }
+.isolar:has([value='jogo']:checked) .outra .quieto { display: inline; }
+#som .botoes { margin-top: 28px; }
+#som .nota { margin-top: 18px !important; color: var(--suave); }
+
 /* ---- a prova dos gatilhos */
 .prova { display: grid; grid-template-columns: 5fr 7fr; gap: 32px 48px; margin-top: 32px; align-items: start; }
 .presets { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -240,6 +258,11 @@ figcaption { color: var(--suave); max-width: 44em; margin-bottom: 20px; }
   .fila [aria-selected='true'] i { width: 84px; height: 84px; }
   .fila [aria-selected='true'] span { margin-top: 28px; }
   .grafico { padding: 20px 18px; }
+  .isolar { padding: 20px 16px 6px; }
+  .saidas :is(th, td) { padding: 12px 6px; font-size: 15px; }
+  .saidas thead :is(th, td) { font-size: 14px; }
+  .saidas .icone { display: none; }
+  .onda-som { gap: 2px; }
   .barras { height: 150px; gap: 4px; }
   .lista { display: flex; }
   .lista button { flex: 1 0 auto; padding: 0 13px; font-size: 15px; }
