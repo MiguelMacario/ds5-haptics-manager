@@ -1,7 +1,7 @@
 // Um clique amplia as telas do app, o que ajuda no celular.
 const lente = document.querySelector('.lente');
 const maior = lente.querySelector('img');
-for (const img of document.querySelectorAll('.sl-markdown-content img')) {
+for (const img of document.querySelectorAll('.sl-markdown-content img:not(.fixa)')) {
   const botao = document.createElement('button');
   botao.type = 'button';
   botao.className = 'ampliar';

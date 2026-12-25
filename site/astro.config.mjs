@@ -28,6 +28,8 @@ export default defineConfig({
         Footer: './src/componentes/Rodape.astro',
         PageTitle: './src/componentes/Titulo.astro',
         SocialIcons: './src/componentes/Atalhos.astro',
+        ThemeProvider: './src/componentes/TemaInicial.astro',
+        ThemeSelect: './src/componentes/EscolhaDeTema.astro',
       },
       sidebar: [
         {

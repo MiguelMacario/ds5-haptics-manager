@@ -1,73 +1,16 @@
 ---
-import { Image } from 'astro:assets';
 import presetsRs from '../../../crates/ds5/src/presets.rs?raw';
-import gatilhos from '../../../docs/imagens/gatilhos.png';
-import jogos from '../../../docs/imagens/jogos.png';
-import luzes from '../../../docs/imagens/luzes.png';
-import perfis from '../../../docs/imagens/perfis.png';
-import controle from './controle.svg?raw';
+import Console from './Console.astro';
 import Icone from './Icone.astro';
 import Instalar from './Instalar.astro';
 import { lerPresets } from '../scripts/presets.js';
 import Resposta from './Resposta.astro';
 
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const presets = lerPresets(presetsRs);
 ---
 
 <div class="inicio not-content">
-<section class="abertura">
-<div>
-<h1 id="_top">O DualSense completo no Linux</h1>
-<p class="chamada">Escolha a resistência dos gatilhos, a cor da luz e a vibração do controle do PS5. Guarde tudo em um perfil para cada jogo, e ele entra sozinho quando o jogo abre.</p>
-<div class="botoes"><a class="botao cheio" href="#instalar">Instalar</a><a class="botao" href={`${base}guia/primeiro-uso/`}>Ler o guia</a></div>
-<ul class="ligas" aria-label="Ligações"><li><Icone nome="cable" />Cabo</li><li><Icone nome="bluetooth" />Bluetooth</li><li><Icone nome="usb" />DS5Dongle</li></ul>
-</div>
-<div class="palco">
-<div class="cena"><i class="onda"></i><i class="onda"></i>
-<Fragment set:html={controle} />
-</div>
-<div class="mesa">
-<fieldset class="cores"><legend>Cor da luz</legend>
-<label style="--c:#4a6af0"><input type="radio" name="cor" value="#4a6af0" aria-label="Azul" checked><span></span></label>
-<label style="--c:#00c8e6"><input type="radio" name="cor" value="#00c8e6" aria-label="Ciano"><span></span></label>
-<label style="--c:#00c853"><input type="radio" name="cor" value="#00c853" aria-label="Verde"><span></span></label>
-<label style="--c:#ffb400"><input type="radio" name="cor" value="#ffb400" aria-label="Amarelo"><span></span></label>
-<label style="--c:#ff3b3b"><input type="radio" name="cor" value="#ff3b3b" aria-label="Vermelho"><span></span></label>
-<label style="--c:#ff2896"><input type="radio" name="cor" value="#ff2896" aria-label="Rosa"><span></span></label>
-</fieldset>
-<button class="botao" id="conectar" type="button"><Icone nome="volume-2" />Conectar</button>
-</div>
-</div>
-</section>
-
-<section class="bloco" id="telas">
-<h2>Por dentro do app</h2>
-<div class="abas" data-abas>
-<div class="lista" role="tablist" aria-label="Telas do app">
-<button role="tab" type="button" aria-controls="tela-perfis" aria-selected="true">Perfis</button>
-<button role="tab" type="button" aria-controls="tela-jogos">Jogos</button>
-<button role="tab" type="button" aria-controls="tela-gatilhos">Gatilhos</button>
-<button role="tab" type="button" aria-controls="tela-luzes">Luzes</button>
-</div>
-<figure id="tela-perfis" role="tabpanel" aria-label="Perfis">
-<figcaption>Você ajusta uma vez. O perfil entra quando a Steam abre o jogo e sai quando ele fecha, sem mudar os seus ajustes gerais.</figcaption>
-<Image src={perfis} alt="A página Perfis: a lista de jogos à esquerda e, à direita, o perfil de um jogo com os gatilhos abertos para ajuste" />
-</figure>
-<figure id="tela-jogos" role="tabpanel" aria-label="Jogos">
-<figcaption>O que cada jogo aproveita do DualSense e, para os da sua Steam, qual Proton usar.</figcaption>
-<Image src={jogos} alt="A página Jogos, com filtros por recurso e os detalhes de Cyberpunk 2077" />
-</figure>
-<figure id="tela-gatilhos" role="tabpanel" aria-label="Gatilhos">
-<figcaption>Um preset para cada gatilho, ou os dois reagindo ao som do jogo.</figcaption>
-<Image src={gatilhos} alt="A página Controle, com o preset de cada gatilho e a chave dos gatilhos por áudio" />
-</figure>
-<figure id="tela-luzes" role="tabpanel" aria-label="Luzes">
-<figcaption>Cor e brilho da barra de luz, e os LEDs de jogador.</figcaption>
-<Image src={luzes} alt="A página Controle, com as cores prontas e os ajustes da barra de luz" />
-</figure>
-</div>
-</section>
+<Console />
 
 <section class="bloco" id="gatilhos">
 <h2>Veja a diferença entre os gatilhos</h2>

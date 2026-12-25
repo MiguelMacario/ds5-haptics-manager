@@ -1,0 +1,7 @@
+---
+// The start page is a console's screen, always dark: it has no theme to pick.
+import Padrao from '@astrojs/starlight/components/ThemeProvider.astro';
+const inicio = Astro.locals.starlightRoute.id === '';
+---
+
+{inicio ? <script is:inline>document.documentElement.dataset.theme = 'dark';</script> : <Padrao />}

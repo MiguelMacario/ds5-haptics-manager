@@ -9,7 +9,7 @@ const um = (seletor, em = document) => em.querySelector(seletor);
 const todos = (seletor, em = document) => [...em.querySelectorAll(seletor)];
 const parado = matchMedia('(prefers-reduced-motion: reduce)');
 
-// ---- os sons e o controle da abertura
+// ---- os sons
 const arquivos = { connected: conectado, disconnected: desconectado, 'battery-low': baixa, charged: carregado };
 const sons = {};
 function tocar(nome, ao = () => {}) {
@@ -17,20 +17,6 @@ function tocar(nome, ao = () => {}) {
   const som = (sons[nome] ??= new Audio(arquivos[nome]));
   som.onended = ao;
   som.play().catch(ao);
-}
-const cena = um('.cena');
-function chegar() {
-  cena.classList.remove('chegou');
-  void cena.offsetWidth; // recomeça a animação
-  cena.classList.add('chegou');
-}
-if (cena) {
-  setTimeout(chegar, 500);
-  um('#conectar').addEventListener('click', () => { chegar(); tocar('connected'); });
-  todos('.cores input').forEach((i) => i.addEventListener('change', () => {
-    document.documentElement.style.setProperty('--luz', i.value);
-    chegar();
-  }));
 }
 todos('.som').forEach((b) => b.addEventListener('click', () => {
   tocar(b.dataset.som, () => b.classList.remove('toca'));

@@ -1,0 +1,52 @@
+---
+// The opening of the site, as the home screen of a console: a row of tiles,
+// and the colour of the place follows the one that is chosen.
+import { Image } from 'astro:assets';
+import retrato from '../../../assets/gamepad-pack/dualsense-midnight.png';
+import gatilhos from '../../../docs/imagens/gatilhos.png';
+import inicio from '../../../docs/imagens/inicio.png';
+import jogos from '../../../docs/imagens/jogos.png';
+import perfis from '../../../docs/imagens/perfis.png';
+import controle from './controle.svg?raw';
+import Icone from './Icone.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const partes = [
+  { id: 'inicio', nome: 'Início', icone: 'gamepad-2', cor: '#1550c8', titulo: 'O DualSense completo no Linux', texto: 'Gatilhos, luz e vibração do controle do PS5, com um perfil para cada jogo.', botao: ['Instalar', '#instalar'], guia: ['Ler o guia', 'guia/primeiro-uso/'] },
+  { id: 'perfis', nome: 'Perfis', icone: 'layers', cor: '#6a3bd0', titulo: 'Um perfil para cada jogo', texto: 'Você ajusta uma vez. Ele entra quando a Steam abre o jogo e sai quando ele fecha.', botao: ['Como criar um perfil', 'guia/perfis/'], img: perfis, alt: 'A página Perfis: a lista de jogos à esquerda e, à direita, o perfil de um jogo com os gatilhos abertos para ajuste' },
+  { id: 'gatilhos', nome: 'Gatilhos', icone: 'gauge', cor: '#b3261e', titulo: 'Cada gatilho com o seu peso', texto: 'Doze presets, de suave a metralhadora, ou os dois reagindo ao som do jogo.', botao: ['Experimentar', '#gatilhos'], guia: ['Ler o guia', 'guia/gatilhos/'], img: gatilhos, alt: 'A página Controle, com o preset de cada gatilho e a chave dos gatilhos por áudio' },
+  { id: 'luzes', nome: 'Luzes', icone: 'lightbulb', cor: '#00809a', titulo: 'A cor que você quiser', texto: 'Cor e brilho da barra de luz, e os LEDs de jogador. Escolha uma cor e veja.' },
+  { id: 'jogos', nome: 'Jogos', icone: 'search', cor: '#1b7a45', titulo: 'O que cada jogo aproveita', texto: 'Quais usam os gatilhos e a vibração, e qual Proton usar.', botao: ['Ver no guia', 'guia/jogos/'], img: jogos, alt: 'A página Jogos, com filtros por recurso e os detalhes de Cyberpunk 2077' },
+  { id: 'codigo', nome: 'Código', icone: 'list', cor: '#56616f', titulo: 'Como ele funciona por dentro', texto: 'Protocolos, módulos e áudio, em 17 páginas.', botao: ['Abrir a documentação', 'codigo/visao-geral/'], img: inicio, alt: 'A página Início do app, com o controle conectado' },
+];
+const cores = [['#00809a', 'Ciano'], ['#1550c8', 'Azul'], ['#6a3bd0', 'Roxo'], ['#c2186b', 'Rosa'], ['#b3261e', 'Vermelho'], ['#a35a00', 'Laranja'], ['#1b7a45', 'Verde']];
+const ir = (para: string) => (para.startsWith('#') ? para : base + para);
+---
+
+<section class="console" aria-label="Apresentação">
+<div class="fila" role="tablist" aria-label="Partes do app">
+{partes.map((p, i) => <button role="tab" type="button" id={`bloco-${p.id}`} aria-controls={`parte-${p.id}`} aria-selected={i === 0 ? 'true' : 'false'} data-cor={p.cor}><i><Icone nome={p.icone} /></i><span>{p.nome}</span></button>)}
+</div>
+<div class="partes">
+{partes.map((p, i) => <div class="parte" role="tabpanel" id={`parte-${p.id}`} aria-labelledby={`bloco-${p.id}`}>
+<div class="fala">
+{i === 0 ? <h1 id="_top">{p.titulo}</h1> : <h2>{p.titulo}</h2>}
+<p>{p.texto}</p>
+{p.id === 'luzes' && <fieldset class="cores"><legend class="sr-only">Cor da luz</legend>
+{cores.map(([cor, nome]) => <label style={`--c:${cor}`}><input type="radio" name="cor" value={cor} aria-label={nome} checked={nome === 'Ciano'}><span></span></label>)}
+</fieldset>}
+{p.botao && <div class="botoes"><a class="botao cheio" href={ir(p.botao[1])}>{p.botao[0]}</a>{p.guia && <a class="botao" href={ir(p.guia[1])}>{p.guia[0]}</a>}</div>}
+</div>
+<div class:list={['figura', { solta: !p.img }]}>
+{p.img ? <Image src={p.img} alt={p.alt} loading="eager" />
+: p.id === 'luzes' ? <Fragment set:html={controle} />
+: <Image src={retrato} alt="Um controle DualSense preto, de frente" width={1000} loading="eager" class="fixa" />}
+</div>
+</div>)}
+</div>
+<p class="dica" hidden>Use <kbd>←</kbd> <kbd>→</kbd> para andar, como no console.</p>
+</section>
+
+<script>
+  import '../scripts/console.js';
+</script>
