@@ -144,7 +144,7 @@ fn effect(strength: f64, tilt: Option<f64>) -> TriggerEffect {
 impl TriggerEngine {
     /// One reading. Also called with a silent one while no audio arrives,
     /// so a trigger never stays firm because the sound stopped coming.
-    pub fn feed(&mut self, reading: &Reading, config: &Config, pad: &dyn Pad, now: Instant) {
+    pub fn feed(&mut self, reading: &Reading, config: &Config, pad: &(impl Pad + ?Sized), now: Instant) {
         let generation = pad.generation();
         if self.generation.replace(generation).is_some_and(|g| g != generation) {
             // Whoever changed it left the user's preset there.
@@ -205,7 +205,7 @@ impl TriggerEngine {
     }
 
     /// Gives back the triggers this engine had taken, and only those.
-    pub fn release(&mut self, pad: &dyn Pad) {
+    pub fn release(&mut self, pad: &(impl Pad + ?Sized)) {
         let stale = self.generation.is_some_and(|g| g != pad.generation());
         for side in [Side::Left, Side::Right] {
             let trigger = if side == Side::Left { &self.left } else { &self.right };
@@ -253,7 +253,7 @@ fn impact(trigger: &mut Trigger, reading: &Reading, config: &Config, now: Instan
     0.0
 }
 
-fn write(trigger: &mut Trigger, side: Side, wanted: f64, tilt: Option<f64>, pad: &dyn Pad, now: Instant) -> Option<Outcome> {
+fn write(trigger: &mut Trigger, side: Side, wanted: f64, tilt: Option<f64>, pad: &(impl Pad + ?Sized), now: Instant) -> Option<Outcome> {
     let releasing = wanted <= 0.0 && trigger.applied != 0.0;
     if (wanted - trigger.applied).abs() < MIN_DELTA && !releasing {
         return None;
